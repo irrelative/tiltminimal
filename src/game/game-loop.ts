@@ -10,11 +10,13 @@ import { createInitialGameState } from './game-state';
 import { initializeRulesState, restartCurrentBall } from './rules-engine';
 import { getPlungerPullRatio } from './physics-engine';
 import { advanceGameFrame } from './advance-game';
+import type { PlaytestArtifact } from '../playtest/artifact';
 import { ReplayRecorder } from '../playtest/recorder';
 import { clampFrameDeltaSeconds } from './physics-engine-types';
 
 export class GameLoop {
   private isSuspended = false;
+  private pausedRecording?: PlaytestArtifact;
 
   get suspended(): boolean {
     return this.isSuspended;
@@ -23,6 +25,9 @@ export class GameLoop {
   set suspended(value: boolean) {
     if (value === this.isSuspended) return;
     this.isSuspended = value;
+    if (value && this.recorder?.hasFrames) {
+      this.pausedRecording = this.recorder.export('', '');
+    }
     this.input.reset?.();
     this.lastInputState = this.input.getState();
     // A paused pull must not launch when the player releases their controls.
@@ -79,7 +84,17 @@ export class GameLoop {
     this.running = false;
   }
 
+  get hasShareRecording(): boolean {
+    return this.recorder.hasFrames || this.pausedRecording !== undefined;
+  }
+
+  getShareRecording(tableId: string): PlaytestArtifact | undefined {
+    if (this.recorder.hasFrames) return this.recorder.export(tableId, '');
+    return this.pausedRecording && { ...this.pausedRecording, tableId };
+  }
+
   resetBall(): void {
+    this.pausedRecording = undefined;
     this.debug.clear();
     this.state = restartCurrentBall(this.state, this.board);
     this.recorder.reset(this.state, true);
@@ -97,6 +112,7 @@ export class GameLoop {
   }
 
   private beginNewGame(): void {
+    this.pausedRecording = undefined;
     this.debug.clear();
     this.state = initializeRulesState(
       createInitialGameState(this.board),
@@ -157,13 +173,16 @@ export class GameLoop {
       });
       this.audio?.playGameEvents(frame.events);
       this.state = frame.state;
-      this.recorder.record(
-        previousState,
-        this.state,
-        input,
-        deltaSeconds,
-        frame.events,
-      );
+      if (previousState.status !== 'game-over') {
+        this.pausedRecording = undefined;
+        this.recorder.record(
+          previousState,
+          this.state,
+          input,
+          deltaSeconds,
+          frame.events,
+        );
+      }
     }
 
     this.audio?.playEvents(

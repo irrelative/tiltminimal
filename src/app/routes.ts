@@ -14,10 +14,7 @@ export const normalizeBasePath = (basePath: string): string => {
     : `${withLeadingSlash}/`;
 };
 
-export const stripBasePath = (
-  pathname: string,
-  basePath: string,
-): string => {
+export const stripBasePath = (pathname: string, basePath: string): string => {
   const normalizedBase = normalizeBasePath(basePath);
 
   if (normalizedBase === '/') {
@@ -61,3 +58,12 @@ export const buildAppRoutePath = (
 
   return `${normalizedBase}${route}`;
 };
+
+export const buildReplayPath = (id: string, basePath: string): string =>
+  `${normalizeBasePath(basePath)}replay/${encodeURIComponent(id)}`;
+
+export const getReplayId = (
+  pathname: string,
+  basePath: string,
+): string | undefined =>
+  /^\/replay\/([^/]+)\/?$/.exec(stripBasePath(pathname, basePath))?.[1];

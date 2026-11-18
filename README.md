@@ -84,6 +84,13 @@ click per turn. Shoot ARCADE / ROAD TRIP hard on Just One More for sustained
 100-point spins; both distinct spinners are still required for PLAY.
 See [spinner physics and tuning](docs/spinner-physics-spec.md).
 
+### Shareable replays
+
+Choose **Share replay** while paused or after game over to trim recent play,
+pick a retry moment, and create an unlisted seven-day link. Try the Switchyard
+shot from the table gallery to see how it works. See the
+[replay guide](docs/shareable-replays.md) for recording boundaries and local setup.
+
 ### Settings, scores, and sound
 
 **Settings** provides sound on/off, volume, the ball's spin marker, and motion

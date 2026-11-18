@@ -1089,3 +1089,64 @@ body[data-session-route='physics'] .reset-ball-action {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+.replay-page,
+.replay-dialog {
+  color: inherit;
+  width: min(100% - 2rem, 34rem);
+  margin-inline: auto;
+}
+
+.replay-page {
+  padding-block: 1rem;
+}
+
+.replay-dialog {
+  max-height: 94dvh;
+  background: #182333;
+  color: #f0f4fa;
+  border: 1px solid #62758f;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.replay-dialog::backdrop {
+  background: #0c121ad9;
+}
+
+.replay-canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: min(64dvh, 48rem);
+  aspect-ratio: 9 / 14;
+  margin-inline: auto;
+  background: #101820;
+  border-radius: 0.4rem;
+}
+
+.replay-dialog .replay-canvas {
+  height: min(35dvh, 22rem);
+}
+
+.replay-live {
+  touch-action: none;
+}
+
+.replay-page label,
+.replay-dialog label {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.6rem;
+}
+
+.replay-page button,
+.replay-dialog button {
+  min-height: 44px;
+  margin-inline-end: 0.4rem;
+}
+
+.replay-demo-link {
+  display: inline-block;
+  margin-block: 0.5rem 1rem;
+}

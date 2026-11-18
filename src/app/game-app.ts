@@ -149,7 +149,17 @@ const ruleCard = new RuleCard(required<HTMLElement>('#table-rules'), (open) => {
 const playControlsHost = required<HTMLElement>('#play-controls');
 playControlsHost.hidden = route === 'physics';
 if (route !== 'physics') {
-  playControls = new PlayControls(playControlsHost, () => ruleCard.close());
+  playControls = new PlayControls(
+    playControlsHost,
+    () => ruleCard.close(),
+    (loop) => {
+      const recording = loop.getShareRecording(state.tableId);
+      if (recording)
+        void import('./replay-ui').then(({ openReplayEditor }) =>
+          openReplayEditor(recording),
+        );
+    },
+  );
 }
 const restart = (): void => {
   ruleCard.setTable(table());

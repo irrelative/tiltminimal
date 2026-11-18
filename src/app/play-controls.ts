@@ -9,6 +9,7 @@ export class PlayControls {
   private readonly message = document.createElement('p');
   private readonly guidance = document.createElement('div');
   private readonly replay = document.createElement('button');
+  private readonly share = document.createElement('button');
   private readonly replayHint = document.createElement('p');
   private loop?: GameLoop;
   private state?: GameState;
@@ -21,6 +22,7 @@ export class PlayControls {
   constructor(
     host: HTMLElement,
     private readonly closeRuleCard: () => void,
+    private readonly shareRecording?: (loop: GameLoop) => void,
   ) {
     const interrupt = () => {
       if (!this.loop) return;
@@ -56,12 +58,19 @@ export class PlayControls {
     this.replayHint.className = 'replay-hint';
     this.replay.textContent = 'Play again';
     this.replay.hidden = true;
+    this.share.type = 'button';
+    this.share.textContent = 'Share replay';
+    this.share.hidden = true;
+    this.share.addEventListener('click', () => {
+      if (this.loop) this.shareRecording?.(this.loop);
+    });
     this.panel.append(
       this.title,
       this.message,
       this.guidance,
       this.replayHint,
       this.replay,
+      this.share,
     );
     host.replaceChildren(this.pause, this.panel);
     const dismissLaunch = () => {
@@ -144,9 +153,11 @@ export class PlayControls {
       this.pause.setAttribute('aria-pressed', String(paused));
     }
     this.panel.hidden = !paused && !over && !showGuidance;
+    this.share.hidden = !this.shareRecording || (!paused && !over);
+    this.share.disabled = !!this.shareRecording && !this.loop.hasShareRecording;
     this.panel.classList.toggle(
       'interactive',
-      (over && !paused) || showGuidance,
+      (over && !paused) || showGuidance || !this.share.hidden,
     );
     this.panel.classList.toggle('dismissable', showGuidance);
     if (showGuidance) {

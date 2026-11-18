@@ -1,4 +1,5 @@
 import { rulesVersionForTable } from '../app/analytics';
+import { cleanExpiredReplays, handleReplayRequest } from './replays';
 
 interface Statement {
   bind(...values: unknown[]): Statement;
@@ -14,6 +15,7 @@ export interface Env {
   };
   ASSETS: { fetch(request: Request): Promise<Response> };
   ADMIN_TOKEN: string;
+  REPLAY_LIMITER: Env['EVENT_LIMITER'];
   EVENT_LIMITER: {
     limit(options: { key: string }): Promise<{ success: boolean }>;
   };
@@ -97,9 +99,12 @@ async function stats(env: Env) {
   });
 }
 export default {
+  async scheduled(_controller: unknown, env: Env): Promise<void> {
+    await cleanExpiredReplays(env);
+  },
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/stats') {
+    if (url.pathname === '/stats' || url.pathname.startsWith('/replay/')) {
       const response = await env.ASSETS.fetch(request);
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'no-store');
@@ -108,6 +113,11 @@ export default {
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
+      if (
+        url.pathname === '/api/replays' ||
+        url.pathname.startsWith('/api/replays/')
+      )
+        return await handleReplayRequest(request, url, env);
       const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
       if (!(await env.EVENT_LIMITER.limit({ key: ip })).success)
         return json({ error: 'Please try again later.' }, 429);

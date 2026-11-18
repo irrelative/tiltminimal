@@ -113,3 +113,22 @@ it.each(BUILT_IN_TABLES)(
     f.loop.stop();
   },
 );
+
+it('preserves a share snapshot across pause without recording the canceled pull', () => {
+  const f = fixture();
+  f.hold();
+  f.frame(100);
+  const pullback = f.state().plunger.pullback;
+  f.loop.suspended = true;
+  expect(f.state().plunger.pullback).toBe(0);
+  const recording = f.loop.getShareRecording('just-one-more');
+  expect(recording?.frameDurations).toHaveLength(1);
+  expect(recording?.inputs[0].input.launchPressed).toBe(true);
+  expect(pullback).toBeGreaterThan(0);
+  f.loop.suspended = false;
+  f.frame(116);
+  expect(
+    f.loop.getShareRecording('just-one-more')?.initialState.plunger.pullback,
+  ).toBe(0);
+  f.loop.stop();
+});
