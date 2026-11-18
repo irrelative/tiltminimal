@@ -60,7 +60,7 @@ describe.each([switchyardTable, justOneMoreTable])(
             [0, 'drop-target-hit:2', [128, 129]],
             [1, 'drop-target-hit:1', [195, 196]],
             [1, 'drop-target-hit:0', [177]],
-            [0, 'drop-target-hit:0', [171], 0.4],
+            [0, 'drop-target-hit:0', [173], 0.32],
             [0, 'standup-target-hit:0', [171, 172]],
             [0, 'standup-target-hit:1', [178, 179]],
             [0, 'saucer-captured:0', [202, 203]],

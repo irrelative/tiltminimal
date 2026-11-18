@@ -98,10 +98,28 @@ their separate expected failures.
 
 The return stroke moves at 75% of the powered angular speed. A descending ball
 that meets the retreating top face has zero normal restitution for that contact.
-Passive rubber at the lower stop retains its existing restitution for dead
-bounces. Near the heel on Alien Star, adjacent release timings at 60 and 120 Hz
+Gentle contacts at the lower stop retain their existing dead-bounce response. Near the heel on Alien Star, adjacent release timings at 60 and 120 Hz
 produce softer impacts than releasing early. A drop catch remains timing- and
 position-dependent, especially farther from the heel.
+
+## Hard dead bounces
+
+For hard impacts on a lowered flipper's top face, the solver blends from its
+low-speed bat response toward a rigid mechanical stop. The blend starts at
+1,000 units/s of closing speed along the contact normal and finishes at 1,200.
+As the stop takes the load, the effective surface mass increases, restitution
+falls toward a maximum of 0.66 before compliance, and the rolling slope assist
+fades out. The existing spin and tangential friction still apply. The speed
+thresholds and restitution are tuning values for this 2D model. Speed-dependent
+rubber elasticity has precedent in
+[Visual Pinball's flipper documentation](https://github.com/vpinball/vpinball/blob/master/docs/PhysicsPM5.txt).
+
+Alien Star regressions cover a high heel drop and the actual saucer eject. The
+high drop loses normal speed at impact. The saucer feed hits the lowered left
+tip, lifts across the center, and reaches the lowered right bat with no input.
+The revised Switchyard left-to-Cargo sample uses a direct shot from a nearby
+cradle release. Its former timing relied on a high-speed rebound off the right
+bat.
 
 ## Verified bump passes
 

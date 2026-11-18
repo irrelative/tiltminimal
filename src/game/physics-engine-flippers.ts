@@ -12,11 +12,16 @@ import type { ContactData } from './contact-types';
 import { getFlipperFaceNormal, sampleFlipperProfile } from './flipper-geometry';
 import type { GameState } from './game-state';
 import { getSurfaceMaterial } from './materials';
-import { interpolate, offsetFlipper } from './physics-helpers';
+import { clamp, interpolate, offsetFlipper } from './physics-helpers';
 import type { FlipperMotionFrame } from './physics-motion';
 import { getContactTangent, resolveBallContact } from './spin-solver';
 import { identifyDebugContact } from './physics-debug';
 import { isRollingHeelTransfer } from './flipper-feed-contact';
+
+// Normal impact speeds are in board units per second.
+const STOP_LOAD_START_SPEED = 1000;
+const STOP_LOAD_FULL_SPEED = 1200;
+const HARD_IMPACT_RESTITUTION = 0.66;
 
 export const resolveRestingFlipperSupport = (
   state: GameState,
@@ -361,6 +366,25 @@ const applyFlipperCollisionAtAngle = (
 
   if (motion.supportOnly) return false;
 
+  // A hard hit on a lowered bat seats the linkage against the stop.
+  // Blend out free-pivot inertia as the incoming normal speed rises.
+  const stopLoad =
+    isPassiveContact && isTopFace && !retreatingTopFace
+      ? clamp(
+          (-incomingNormalSpeed - STOP_LOAD_START_SPEED) /
+            (STOP_LOAD_FULL_SPEED - STOP_LOAD_START_SPEED),
+          0,
+          1,
+        )
+      : 0;
+  const highSpeedRestitutionScale =
+    HARD_IMPACT_RESTITUTION /
+    Math.max(flipperMaterial.restitution, Number.EPSILON);
+  const passiveRestitutionScale = interpolate(
+    motion.passiveRestitutionScale,
+    Math.min(motion.passiveRestitutionScale, highSpeedRestitutionScale),
+    stopLoad,
+  );
   const contact: ContactData = {
     point: contactPoint,
     normal,
@@ -372,14 +396,14 @@ const applyFlipperCollisionAtAngle = (
     },
     material: flipperMaterial,
     surfaceEffectiveMass:
-      contactRadiusSquared > solver.epsilon
-        ? flipperMomentOfInertia / contactRadiusSquared
+      contactRadiusSquared > solver.epsilon && stopLoad < 1
+        ? flipperMomentOfInertia / contactRadiusSquared / (1 - stopLoad)
         : Number.POSITIVE_INFINITY,
     restitutionScale:
       rollingHeelTransfer || retreatingTopFace
         ? 0
         : isPassiveContact
-          ? motion.passiveRestitutionScale
+          ? passiveRestitutionScale
           : motion.restitutionScale,
     frictionScale: isPassiveContact ? motion.passiveFrictionScale : 1,
     spinDampingScale: isPassiveContact ? motion.passiveSpinDampingScale : 1,
@@ -411,7 +435,7 @@ const applyFlipperCollisionAtAngle = (
       state,
       collisionAngle,
       board.gravity,
-      motion.passiveSlopeGravityScale,
+      motion.passiveSlopeGravityScale * (1 - stopLoad),
       deltaSeconds,
     );
   }

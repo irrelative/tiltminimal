@@ -12,7 +12,7 @@ import type { BoardDefinition } from '../types/board-definition';
 
 export const REPLAY_VERSION = 1;
 // Bump when built-in boards, game state, rules, or physics change replay results.
-export const SIMULATION_VERSION = 2;
+export const SIMULATION_VERSION = 3;
 export const MAX_CLIP_SECONDS = 12;
 export const MAX_CLIP_BYTES = 128 * 1024;
 
