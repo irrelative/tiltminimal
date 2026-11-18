@@ -37,7 +37,9 @@ export const stepGameFrame = (
       : stepPlayingState(state, board, input, Math.max(deltaSeconds, 0));
   for (const side of ['left', 'right'] as const) {
     if (
-      input[side === 'left' ? 'leftPressed' : 'rightPressed'] &&
+      (side === 'left'
+        ? input.leftPressed || input.leftShortPressed
+        : input.rightPressed || input.rightShortPressed) &&
       !state.flippers.some(
         (flipper, index) =>
           board.flippers[index].side === side && flipper.engaged,

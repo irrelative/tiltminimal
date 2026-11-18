@@ -40,7 +40,10 @@ export const getFrameAudioEvents = (
 ): GameAudioEvent[] => {
   const events: GameAudioEvent[] = [];
 
-  if (input.leftPressed && !previousInput.leftPressed) {
+  if (
+    (input.leftPressed || input.leftShortPressed) &&
+    !(previousInput.leftPressed || previousInput.leftShortPressed)
+  ) {
     events.push({
       type: 'flipper-trigger',
       side: 'left',
@@ -49,7 +52,10 @@ export const getFrameAudioEvents = (
     });
   }
 
-  if (input.rightPressed && !previousInput.rightPressed) {
+  if (
+    (input.rightPressed || input.rightShortPressed) &&
+    !(previousInput.rightPressed || previousInput.rightShortPressed)
+  ) {
     events.push({
       type: 'flipper-trigger',
       side: 'right',

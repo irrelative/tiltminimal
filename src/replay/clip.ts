@@ -12,7 +12,7 @@ import type { BoardDefinition } from '../types/board-definition';
 
 export const REPLAY_VERSION = 1;
 // Bump when built-in boards, game state, rules, or physics change replay results.
-export const SIMULATION_VERSION = 1;
+export const SIMULATION_VERSION = 2;
 export const MAX_CLIP_SECONDS = 12;
 export const MAX_CLIP_BYTES = 128 * 1024;
 
@@ -203,7 +203,10 @@ export const parseReplay = (value: unknown): ReplayClip => {
         entry.frame < 0 ||
         entry.frame >= durations.length ||
         (index > 0 && entry.frame <= clip.inputs[index - 1].frame) ||
-        !matches(entry.input, idle),
+        !matches(entry.input, idle) ||
+        [entry.input.leftShortPressed, entry.input.rightShortPressed].some(
+          (value) => value !== undefined && typeof value !== 'boolean',
+        ),
     )
   )
     throw new Error('Invalid replay controls.');

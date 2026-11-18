@@ -11,6 +11,7 @@ import type { CanvasRenderer } from '../render/canvas-renderer';
 interface StartStandalonePlaySessionOptions {
   activeTable: BuiltInTable;
   canvas: HTMLCanvasElement;
+  shortFlipButtons?: Readonly<Record<'left' | 'right', HTMLButtonElement>>;
   renderer: CanvasRenderer;
   gameAudio: GameAudio;
   modeTitle: HTMLElement;
@@ -25,6 +26,7 @@ interface StartStandalonePlaySessionOptions {
 export const startStandalonePlaySession = ({
   activeTable,
   canvas,
+  shortFlipButtons,
   renderer,
   gameAudio,
   modeTitle,
@@ -40,7 +42,7 @@ export const startStandalonePlaySession = ({
   excludeAnalytics: () => void;
 } => {
   const board = cloneBoardDefinition(activeTable.board);
-  const input = new PlayInput(canvas);
+  const input = new PlayInput(canvas, shortFlipButtons);
   const loop = new GameLoop(
     createInitialGameState(board),
     board,

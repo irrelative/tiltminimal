@@ -53,6 +53,20 @@ describe('KeyboardInput', () => {
     });
   });
 
+  it('maps Q and E to short strokes and clears them on reset', () => {
+    for (const key of ['q', 'e'])
+      window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    expect(input.getState()).toMatchObject({
+      leftShortPressed: true,
+      rightShortPressed: true,
+      leftPressed: false,
+      rightPressed: false,
+    });
+    input.reset();
+    expect(input.getState().leftShortPressed).toBeUndefined();
+    expect(input.getState().rightShortPressed).toBeUndefined();
+  });
+
   it('requires a fresh press after clearing held controls, ignoring held key repeats', () => {
     const key = { key: 'ArrowUp', code: 'ArrowUp' };
     window.dispatchEvent(new KeyboardEvent('keydown', key));
@@ -154,6 +168,27 @@ describe('PlayInput', () => {
       leftPressed: false,
       rightPressed: false,
     });
+  });
+
+  it('holds a short stroke from the separate touch control and clears it on cancel', () => {
+    input.disconnect();
+    const left = document.createElement('button');
+    const right = document.createElement('button');
+    input = new PlayInput(canvas, { left, right });
+    input.connect();
+    const pointer = {
+      pointerId: 1,
+      pointerType: 'touch',
+      clientX: 20,
+      clientY: 20,
+    };
+    dispatchPointer(left, 'pointerdown', pointer);
+    expect(input.getState()).toMatchObject({
+      leftShortPressed: true,
+      leftPressed: false,
+    });
+    dispatchPointer(left, 'pointercancel', pointer);
+    expect(input.getState().leftShortPressed).toBeUndefined();
   });
 
   it('clears held touches when the window loses focus', () => {

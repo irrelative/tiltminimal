@@ -56,13 +56,14 @@ balls, and table progress. Pause clears held controls and cancels a partial
 plunger pull; release and press again after resuming.
 See [first-game experience](docs/first-game-experience-spec.md).
 
-| Action             | Keyboard                       | Touch                                             |
-| ------------------ | ------------------------------ | ------------------------------------------------- |
-| Left flipper       | Left Shift, Left Arrow, or A   | Hold the lower-left playfield                     |
-| Right flipper      | Right Shift, Right Arrow, or D | Hold the lower-right playfield                    |
-| Plunger            | Hold Up Arrow, then release    | Swipe down on the right side, hold, then lift     |
-| Left / right nudge | Z / slash                      | Swipe left / right outside the flipper hold zones |
-| Forward nudge      | Space                          | Swipe up outside the flipper hold zones           |
+| Action                  | Keyboard                       | Touch                                             |
+| ----------------------- | ------------------------------ | ------------------------------------------------- |
+| Left flipper            | Left Shift, Left Arrow, or A   | Hold the lower-left playfield                     |
+| Right flipper           | Right Shift, Right Arrow, or D | Hold the lower-right playfield                    |
+| Short left / right flip | Q / E                          | Hold **Short L** / **Short R**                    |
+| Plunger                 | Hold Up Arrow, then release    | Swipe down on the right side, hold, then lift     |
+| Left / right nudge      | Z / slash                      | Swipe left / right outside the flipper hold zones |
+| Forward nudge           | Space                          | Swipe up outside the flipper hold zones           |
 
 Touch supports simultaneous flipper holds. Long presses on the playfield suppress
 browser text selection and touch callouts. See [mobile controls](docs/mobile-controls-spec.md).

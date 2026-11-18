@@ -1,6 +1,8 @@
 export interface InputState {
   leftPressed: boolean;
   rightPressed: boolean;
+  leftShortPressed?: boolean;
+  rightShortPressed?: boolean;
   launchPressed: boolean;
   nudgeLeftPressed: boolean;
   nudgeRightPressed: boolean;
@@ -16,6 +18,8 @@ export interface InputSource {
 
 const LEFT_KEYS = new Set(['ArrowLeft', 'a', 'A']);
 const RIGHT_KEYS = new Set(['ArrowRight', 'd', 'D']);
+const LEFT_SHORT_KEYS = new Set(['q', 'Q']);
+const RIGHT_SHORT_KEYS = new Set(['e', 'E']);
 const LAUNCH_KEYS = new Set(['ArrowUp']);
 const NUDGE_LEFT_KEYS = new Set(['z', 'Z']);
 const NUDGE_RIGHT_KEYS = new Set(['/', '?']);
@@ -60,6 +64,8 @@ export class KeyboardInput implements InputSource {
 
   reset(): void {
     for (const key of this.heldKeys) this.blockedKeys.add(key);
+    delete this.state.leftShortPressed;
+    delete this.state.rightShortPressed;
     for (const key of Object.keys(this.state) as (keyof InputState)[]) {
       this.state[key] = false;
     }
@@ -97,6 +103,18 @@ export class KeyboardInput implements InputSource {
 
     if (RIGHT_KEYS.has(key) || RIGHT_CODES.has(code)) {
       this.state.rightPressed = pressed;
+      event.preventDefault();
+    }
+
+    if (LEFT_SHORT_KEYS.has(key)) {
+      if (pressed) this.state.leftShortPressed = true;
+      else delete this.state.leftShortPressed;
+      event.preventDefault();
+    }
+
+    if (RIGHT_SHORT_KEYS.has(key)) {
+      if (pressed) this.state.rightShortPressed = true;
+      else delete this.state.rightShortPressed;
       event.preventDefault();
     }
 
@@ -155,8 +173,15 @@ export class PlayInput implements InputSource {
     nudgeUpPressed: false,
   };
   private connected = false;
+  private shortControls?: AbortController;
+  private readonly shortPointers = new Map<number, 'left' | 'right'>();
 
-  constructor(private readonly element: HTMLElement) {}
+  constructor(
+    private readonly element: HTMLElement,
+    private readonly shortButtons?: Readonly<
+      Record<'left' | 'right', HTMLButtonElement>
+    >,
+  ) {}
 
   connect(): void {
     if (this.connected) {
@@ -167,6 +192,40 @@ export class PlayInput implements InputSource {
     this.element.addEventListener('contextmenu', this.preventBrowserGesture);
     this.element.addEventListener('selectstart', this.preventBrowserGesture);
     this.element.addEventListener('pointerdown', this.onPointerDown);
+    if (this.shortButtons) {
+      this.shortControls = new AbortController();
+      const options = { signal: this.shortControls.signal };
+      for (const side of ['left', 'right'] as const) {
+        const button = this.shortButtons[side];
+        button.addEventListener(
+          'contextmenu',
+          this.preventBrowserGesture,
+          options,
+        );
+        button.addEventListener(
+          'pointerdown',
+          (event) => {
+            if (!isTouchLikePointer(event)) return;
+            button.setPointerCapture?.(event.pointerId);
+            this.shortPointers.set(event.pointerId, side);
+            event.preventDefault();
+          },
+          options,
+        );
+        for (const type of [
+          'pointerup',
+          'pointercancel',
+          'lostpointercapture',
+        ] as const)
+          button.addEventListener(
+            type,
+            (event) => {
+              this.shortPointers.delete(event.pointerId);
+            },
+            options,
+          );
+      }
+    }
     this.element.addEventListener('pointermove', this.onPointerMove);
     this.element.addEventListener('pointerup', this.onPointerUp);
     this.element.addEventListener('pointercancel', this.onPointerUp);
@@ -183,6 +242,8 @@ export class PlayInput implements InputSource {
     }
 
     this.keyboard.disconnect();
+    this.shortControls?.abort();
+    this.shortControls = undefined;
     this.element.removeEventListener('contextmenu', this.preventBrowserGesture);
     this.element.removeEventListener('selectstart', this.preventBrowserGesture);
     this.element.removeEventListener('pointerdown', this.onPointerDown);
@@ -200,6 +261,7 @@ export class PlayInput implements InputSource {
   getState(): InputState {
     const keyboardState = this.keyboard.getState();
     const nextState: InputState = {
+      ...keyboardState,
       leftPressed: keyboardState.leftPressed || this.touchLeftCount > 0,
       rightPressed: keyboardState.rightPressed || this.touchRightCount > 0,
       launchPressed: keyboardState.launchPressed || this.touchLaunchCount > 0,
@@ -210,6 +272,11 @@ export class PlayInput implements InputSource {
       nudgeUpPressed:
         keyboardState.nudgeUpPressed || this.queuedNudges.nudgeUpPressed,
     };
+
+    for (const side of this.shortPointers.values()) {
+      if (side === 'left') nextState.leftShortPressed = true;
+      else nextState.rightShortPressed = true;
+    }
 
     this.queuedNudges = {
       nudgeLeftPressed: false,
@@ -321,6 +388,12 @@ export class PlayInput implements InputSource {
 
   readonly reset = (): void => {
     this.keyboard.reset();
+    for (const [pointerId, side] of this.shortPointers) {
+      const button = this.shortButtons?.[side];
+      if (button?.hasPointerCapture?.(pointerId))
+        button.releasePointerCapture(pointerId);
+    }
+    this.shortPointers.clear();
     for (const pointerId of this.touchPointers.keys()) {
       if (this.element.hasPointerCapture?.(pointerId)) {
         this.element.releasePointerCapture?.(pointerId);

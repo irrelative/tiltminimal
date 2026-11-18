@@ -56,7 +56,7 @@ export const stateHash = (state: GameState): string => {
   return (hash >>> 0).toString(16);
 };
 export const inputKey = (input: InputState): string =>
-  `${+input.leftPressed}${+input.rightPressed}${+input.launchPressed}${+input.nudgeLeftPressed}${+input.nudgeRightPressed}${+input.nudgeUpPressed}`;
+  `${+input.leftPressed}${+input.rightPressed}${+input.launchPressed}${+input.nudgeLeftPressed}${+input.nudgeRightPressed}${+input.nudgeUpPressed}${+!!input.leftShortPressed}${+!!input.rightShortPressed}`;
 
 export const replayArtifact = (
   artifact: PlaytestArtifact,
@@ -157,7 +157,10 @@ export const parseArtifact = (text: string): PlaytestArtifact => {
         'nudgeLeftPressed',
         'nudgeRightPressed',
         'nudgeUpPressed',
-      ].some((k) => typeof change.input[k as keyof InputState] !== 'boolean')
+      ].some((k) => typeof change.input[k as keyof InputState] !== 'boolean') ||
+      [change.input.leftShortPressed, change.input.rightShortPressed].some(
+        (value) => value !== undefined && typeof value !== 'boolean',
+      )
     )
       throw new Error('Invalid input transitions');
     previous = change.frame;

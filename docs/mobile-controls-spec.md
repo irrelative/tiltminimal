@@ -25,6 +25,10 @@ route.
 The lower flipper zones occupy the bottom portion of the canvas and are split at
 the centerline.
 
+During live play, devices with a coarse pointer also show **Short L** and
+**Short R**. Hold one for a partial flipper stroke. The regular playfield zones
+still give a full stroke, which takes priority if both inputs are held.
+
 ### Nudging
 
 Outside the lower flipper hold zones, directional swipes trigger cabinet nudges:

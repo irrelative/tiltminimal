@@ -77,8 +77,31 @@ retains the existing clean-transfer and unnudged-control requirements.
 
 This is a bounded 2D approximation of rubber/end-stop absorption. Ordinary
 shots, passive restitution, nudge strength, and table geometry are unchanged.
-Drop catches use the existing moving-surface solver; dead bounces use passive
-flipper rubber. Neither receives a skill-specific impulse or velocity override.
+Drop catches use the moving-surface solver, and dead bounces use passive
+flipper rubber.
+
+## Short strokes and drop catches
+
+Q and E (or **Short L** and **Short R** on touch) give the left and right
+flippers a limited 0.5-radian stroke, about 29 degrees. A normal flipper press
+takes priority and completes the full stroke. The short stroke uses the same
+collision solver, so release timing, ball position, and table geometry determine
+the shot.
+
+On Alien Star, start from a settled left cradle with the right flipper down.
+Release the left flipper, wait about 450 ms, and hold **Q** or **Short L** until
+the ball leaves. Tests with holds from 100 ms to one second light the spinner
+from the same cradle at 60 and 120 Hz without a right-flipper contact. The short
+stroke also reaches the opposite inlane from documented feeds on Classic and
+Double Crossed. The four standard-button Tactics Lab Shatz samples still have
+their separate expected failures.
+
+The return stroke moves at 75% of the powered angular speed. A descending ball
+that meets the retreating top face has zero normal restitution for that contact.
+Passive rubber at the lower stop retains its existing restitution for dead
+bounces. Near the heel on Alien Star, adjacent release timings at 60 and 120 Hz
+produce softer impacts than releasing early. A drop catch remains timing- and
+position-dependent, especially farther from the heel.
 
 ## Verified bump passes
 

@@ -56,6 +56,7 @@ export class RuleCard {
     for (const instruction of [
       'Left flipper: Left Shift, Left Arrow, or A.',
       'Right flipper: Right Shift, Right Arrow, or D.',
+      'Short flip: Q for left, E for right.',
       'Plunger: hold Up Arrow to pull back, then release to launch. After game over, press Up Arrow to start again.',
       'Nudge: Z for left, / for right, Space for forward.',
     ]) {
@@ -69,6 +70,7 @@ export class RuleCard {
     for (const instruction of [
       'Plunger: swipe down on the right side of the table, hold, then lift to launch.',
       'Flippers: hold the lower left or right corner of the table. Use both fingers together.',
+      'Short flip: hold Short L or Short R.',
       'Nudge: swipe left, right, or up above the flipper zones.',
       'Use Pause / Resume on the playfield. After game over, tap Play again.',
     ]) {

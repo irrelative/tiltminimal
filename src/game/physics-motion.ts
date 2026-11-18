@@ -29,6 +29,9 @@ import {
   pointsNearlyEqual,
 } from './physics-helpers';
 
+const FLIPPER_RETURN_SPEED_SCALE = 0.75;
+// A staged button stroke moves the bat without using its full powered travel.
+const SHORT_FLIPPER_TRAVEL = 0.5;
 const SLINGSHOT_COMPRESSION_RECOVERY = 8;
 
 export interface FlipperMotionFrame {
@@ -141,15 +144,19 @@ export const advanceFlipperFrame = (
   input: InputState,
   deltaSeconds: number,
 ): FlipperMotionFrame[] =>
-  board.flippers.map((flipper, index) =>
-    advanceFlipper(
+  board.flippers.map((flipper, index) => {
+    const left = flipper.side === 'left';
+    const full = left ? input.leftPressed : input.rightPressed;
+    const short = left ? input.leftShortPressed : input.rightShortPressed;
+    return advanceFlipper(
       flipper,
       getFlipperState(state, flipper, index),
-      flipper.side === 'left' ? input.leftPressed : input.rightPressed,
+      full || !!short,
+      !full && !!short,
       deltaSeconds,
       board.physics.flipper.swingAngularSpeed,
-    ),
-  );
+    );
+  });
 
 export const advanceBallRotation = (
   ball: BallState,
@@ -320,11 +327,24 @@ const advanceFlipper = (
   flipper: FlipperDefinition,
   current: FlipperState,
   engaged: boolean,
+  short: boolean,
   deltaSeconds: number,
   swingAngularSpeed: number,
 ): FlipperMotionFrame => {
-  const targetAngle = engaged ? flipper.activeAngle : flipper.restingAngle;
-  const maxStep = swingAngularSpeed * deltaSeconds;
+  const travel = flipper.activeAngle - flipper.restingAngle;
+  const targetAngle = engaged
+    ? short
+      ? flipper.restingAngle +
+        clamp(travel, -SHORT_FLIPPER_TRAVEL, SHORT_FLIPPER_TRAVEL)
+      : flipper.activeAngle
+    : flipper.restingAngle;
+  const returning =
+    Math.abs(targetAngle - flipper.restingAngle) <
+    Math.abs(current.angle - flipper.restingAngle);
+  const maxStep =
+    swingAngularSpeed *
+    (returning ? FLIPPER_RETURN_SPEED_SCALE : 1) *
+    deltaSeconds;
   const angle = moveToward(current.angle, targetAngle, maxStep);
   const angularVelocity =
     deltaSeconds > 0 ? (angle - current.angle) / deltaSeconds : 0;

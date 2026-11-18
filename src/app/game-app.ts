@@ -147,6 +147,7 @@ const ruleCard = new RuleCard(required<HTMLElement>('#table-rules'), (open) => {
   if (state.sandbox) state.sandbox.suspended = open;
 });
 const playControlsHost = required<HTMLElement>('#play-controls');
+const shortFlipControls = required<HTMLElement>('#short-flip-controls');
 playControlsHost.hidden = route === 'physics';
 if (route !== 'physics') {
   playControls = new PlayControls(
@@ -187,8 +188,14 @@ const restart = (): void => {
       canvas,
       renderer,
       gameAudio: audio,
+      shortFlipButtons: {
+        left: required<HTMLButtonElement>('#short-flip-left'),
+        right: required<HTMLButtonElement>('#short-flip-right'),
+      },
       onStateChange: (nextState, loop) => {
         playControls?.observe(nextState, loop);
+        shortFlipControls.hidden =
+          nextState.status !== 'playing' || loop.suspended || loop.debug.paused;
         exportReplay.disabled = !loop.recorder.hasFrames;
         exportIssue.disabled = !loop.recorder.hasIssue;
       },

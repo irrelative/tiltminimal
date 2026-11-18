@@ -247,6 +247,11 @@ const applyFlipperCollisionAtAngle = (
     (state.ball.linearVelocity.y -
       (motion.tableVelocity.y + surfaceVelocityY)) *
       normal.y;
+  const retreatingTopFace =
+    isTopFace &&
+    !motion.engaged &&
+    surfaceVelocityX * normal.x + surfaceVelocityY * normal.y < 0 &&
+    state.ball.linearVelocity.y > motion.tableVelocity.y;
   const isPassiveContact =
     !motion.engaged &&
     Math.abs(motion.angularVelocity) <= motion.passiveAngularVelocityThreshold;
@@ -370,11 +375,12 @@ const applyFlipperCollisionAtAngle = (
       contactRadiusSquared > solver.epsilon
         ? flipperMomentOfInertia / contactRadiusSquared
         : Number.POSITIVE_INFINITY,
-    restitutionScale: rollingHeelTransfer
-      ? 0
-      : isPassiveContact
-        ? motion.passiveRestitutionScale
-        : motion.restitutionScale,
+    restitutionScale:
+      rollingHeelTransfer || retreatingTopFace
+        ? 0
+        : isPassiveContact
+          ? motion.passiveRestitutionScale
+          : motion.restitutionScale,
     frictionScale: isPassiveContact ? motion.passiveFrictionScale : 1,
     spinDampingScale: isPassiveContact ? motion.passiveSpinDampingScale : 1,
   };

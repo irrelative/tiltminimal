@@ -1150,3 +1150,29 @@ body[data-session-route='physics'] .reset-ball-action {
   display: inline-block;
   margin-block: 0.5rem 1rem;
 }
+
+.short-flip-controls {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .short-flip-controls:not([hidden]) {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    inset-inline: 8px;
+    bottom: 8px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .short-flip-controls button {
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    min-height: 44px;
+    min-width: 56px;
+    background: #162536;
+  }
+}
