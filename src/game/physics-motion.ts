@@ -2,6 +2,7 @@ import { cloneBallState } from './game-state';
 import type { InputState } from '../input/keyboard-input';
 import type { ContactData } from './contact-types';
 import type {
+  BallState,
   DropTargetState,
   FlipperState,
   GameState,
@@ -150,17 +151,22 @@ export const advanceFlipperFrame = (
     ),
   );
 
+export const advanceBallRotation = (
+  ball: BallState,
+  deltaSeconds: number,
+): void => {
+  ball.angularPosition.x = wrapAngle(
+    ball.angularPosition.x + ball.angularVelocity.x * deltaSeconds,
+  );
+  ball.angularPosition.y = wrapAngle(
+    ball.angularPosition.y + ball.angularVelocity.y * deltaSeconds,
+  );
+};
+
 export const advanceElementStates = (
   state: GameState,
   deltaSeconds: number,
 ): void => {
-  state.ball.angularPosition.x = wrapAngle(
-    state.ball.angularPosition.x + state.ball.angularVelocity.x * deltaSeconds,
-  );
-  state.ball.angularPosition.y = wrapAngle(
-    state.ball.angularPosition.y + state.ball.angularVelocity.y * deltaSeconds,
-  );
-
   state.bumpers.forEach((bumper) => {
     bumper.cooldownSeconds = Math.max(0, bumper.cooldownSeconds - deltaSeconds);
   });

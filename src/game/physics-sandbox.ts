@@ -35,6 +35,7 @@ import {
   type PhysicsStepResult,
 } from './physics-engine-types';
 import {
+  advanceBallRotation,
   advanceElementStates,
   advanceFlipperFrame,
   advancePlungerFrame,
@@ -593,6 +594,7 @@ const stepSandboxBallState = (
     next.flippers = flipperFrame.map((motion) => motion.next);
     advanceElementStates(next, stepSeconds);
 
+    advanceBallRotation(next.ball, stepSeconds);
     if (resolveOccupiedSaucer(next, board, stepSeconds)) {
       continue;
     }

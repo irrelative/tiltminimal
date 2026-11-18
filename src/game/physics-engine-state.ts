@@ -34,6 +34,7 @@ import {
   type PhysicsStepResult,
 } from './physics-engine-types';
 import {
+  advanceBallRotation,
   advanceElementStates,
   advanceFlipperFrame,
   advancePlungerFrame,
@@ -175,6 +176,7 @@ export const stepPlayingState = (
     const survivors = [];
     for (const ball of balls) {
       next.ball = ball;
+      advanceBallRotation(ball, stepSeconds);
       next.launcherExited = ball.launcherExited ?? true;
       next.bumpers.forEach((bumper, i) => {
         bumper.touching = ball.bumperContacts?.[i] ?? false;
@@ -277,7 +279,11 @@ export const stepPlayingState = (
       return { state: resetBall(next, board), events };
     }
     balls = survivors;
-    resolveBallPairs(balls);
+    const separatedBalls = resolveBallPairs(balls);
+    for (const ball of separatedBalls ?? []) {
+      next.ball = ball;
+      resolveWallCollisions(next, board, board.physics.solver);
+    }
     next.ball = balls[0];
     next.additionalBalls = balls.slice(1);
     next.launcherExited = next.ball.launcherExited ?? true;

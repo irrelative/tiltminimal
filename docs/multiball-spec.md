@@ -48,6 +48,10 @@ If a locked ball remains when the live replacement drains, this single-player
 implementation clears it as part of ending the turn rather than carrying a
 stealable lock across players.
 
+Each live ball advances its own rotation during each physics substep. After
+ball-to-ball separation, the wall solver rechecks the displaced balls so a
+collision against a side or top wall gets a wall response in the same substep.
+
 The renderer and physics overlay draw all active and locked balls. The sidebar
 shows live/locked counts during these states. `restartCurrentBall` clears locks,
 additional balls, modes, and per-ball rules, then runs `onBallStart` without

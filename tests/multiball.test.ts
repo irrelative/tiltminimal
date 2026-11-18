@@ -43,6 +43,31 @@ function pair() {
 }
 
 describe('shared multiball lifecycle', () => {
+  it('advances the orientation of every spinning ball', () => {
+    const state = pair();
+    state.ball.angularVelocity.x = 12;
+    state.additionalBalls[0].angularVelocity.x = 12;
+
+    const next = stepGameFrame(state, board, idle, 1 / 120).state;
+
+    expect(next.ball.angularPosition.x).toBeCloseTo(0.1);
+    expect(next.additionalBalls[0].angularPosition.x).toBeCloseTo(0.1);
+  });
+
+  it('resolves wall contact again when ball separation pushes a ball into it', () => {
+    const state = pair();
+    const radius = state.ball.radius;
+    state.ball.position.x = radius;
+    state.additionalBalls[0].position.x = 3 * radius;
+    state.additionalBalls[0].linearVelocity.x = -600;
+
+    const next = stepGameFrame(state, board, idle, 1 / 120).state;
+
+    // The wall material retains a small overlap through contact compliance.
+    expect(next.ball.position.x).toBeGreaterThan(radius - 0.1);
+    expect(next.ball.linearVelocity.x).toBeGreaterThan(0);
+  });
+
   it('removes one drained ball without resetting switches or advancing the turn', () => {
     const state = pair();
     state.ball.position.y = board.drainY + 50;

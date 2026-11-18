@@ -56,7 +56,10 @@ export function releaseLockedBalls(
 
 // Frictionless sphere contact in the shared table plane. Captured balls are
 // excluded; the occupied saucer owns them until release.
-export function resolveBallPairs(balls: BallState[]): void {
+export function resolveBallPairs(
+  balls: BallState[],
+): Set<BallState> | undefined {
+  let separatedBalls: Set<BallState> | undefined;
   for (let i = 0; i < balls.length; i++)
     for (let j = i + 1; j < balls.length; j++) {
       const a = balls[i],
@@ -68,6 +71,9 @@ export function resolveBallPairs(balls: BallState[]): void {
       const distance = Math.hypot(dx, dy),
         overlap = a.radius + b.radius - distance;
       if (overlap <= 0) continue;
+      separatedBalls ??= new Set();
+      separatedBalls.add(a);
+      separatedBalls.add(b);
       const rvx = a.linearVelocity.x - b.linearVelocity.x,
         rvy = a.linearVelocity.y - b.linearVelocity.y;
       const relativeSpeed = Math.hypot(rvx, rvy);
@@ -100,6 +106,7 @@ export function resolveBallPairs(balls: BallState[]): void {
       b.linearVelocity.x += impulse * nx * invB;
       b.linearVelocity.y += impulse * ny * invB;
     }
+  return separatedBalls;
 }
 
 export function positionLockedBalls(
