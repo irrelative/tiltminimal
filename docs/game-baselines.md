@@ -45,3 +45,12 @@ Movement cancels the timer. Moving loops remain diagnostic findings.
 
 The same 72 seeded games completed the rerun without confirmed stalls.
 Andromeda games 6 and 7 still flagged bounded movement that cleared in probes.
+
+## Rebound benchmarks
+
+Run `make profile-performance` before and after contact changes. Compare
+`contacts` against the inline Vitest snapshot. Each Tactics Lab probe runs at
+240 Hz until the first positive impulse and reports outgoing speed in board
+units/s, direction clockwise from +x in degrees and x/y spin in radians/s.
+Review changes to the contact frame or collider before updating expectations.
+The separate timing measurements depend on hardware and system load.
