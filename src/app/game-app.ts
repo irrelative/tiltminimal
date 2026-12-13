@@ -1,7 +1,9 @@
+import { required } from './required-element';
+import { bindReplayExport } from './replay-export';
 import { dailyChallenge } from './daily';
 import { SIMULATION_VERSION } from '../replay/clip';
 import { trackAchievements } from './achievements';
-import { bindDebugPanel } from './debug-panel';
+import { bindDebugControls } from './debug-panel';
 import { PlayControls } from './play-controls';
 import { RuleCard } from './rule-card';
 import { UserSettingsStore } from './user-settings';
@@ -16,11 +18,6 @@ import type { PhysicsSandboxLoop } from '../game/physics-sandbox-loop';
 import { CanvasRenderer } from '../render/canvas-renderer';
 import type { Point } from '../types/board-definition';
 
-const required = <T extends Element>(selector: string): T => {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`Expected ${selector}.`);
-  return element;
-};
 const canvas = required<HTMLCanvasElement>('#game');
 const modeTitle = required<HTMLElement>('#mode-title');
 const modeCopy = required<HTMLElement>('#mode-copy');
@@ -135,34 +132,12 @@ const table = (): BuiltInTable =>
   BUILT_IN_TABLES[0]!;
 const exportReplay = required<HTMLButtonElement>('#export-playtest');
 const exportIssue = required<HTMLButtonElement>('#export-playtest-issue');
-for (const [button, issue] of [
-  [exportReplay, false],
-  [exportIssue, true],
-] as const) {
-  button.addEventListener('click', async () => {
-    const loop = state.loop;
-    if (!loop) return;
-    let revision = import.meta.env.VITE_ENGINE_REVISION ?? 'development';
-    if (import.meta.env.DEV) {
-      try {
-        revision = (
-          await (await fetch(`${basePath}__playtest-revision`)).json()
-        ).revision;
-      } catch {
-        /* Build revision remains available offline. */
-      }
-    }
-    const artifact = loop.recorder.export(table().id, revision, issue);
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(artifact)], { type: 'application/json' }),
-    );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${table().id}-${issue ? 'issue' : 'recent'}-replay.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-}
+bindReplayExport(
+  exportReplay,
+  exportIssue,
+  state.tableId,
+  () => state.loop?.recorder,
+);
 let playControls: PlayControls | undefined;
 const ruleCard = new RuleCard(required<HTMLElement>('#table-rules'), (open) => {
   playControls?.setRuleCardOpen(open);
@@ -322,50 +297,4 @@ syncTableUrl();
 restart();
 
 const currentDebug = () => (state.loop ?? state.sandbox)!.debug;
-required<HTMLInputElement>('#debug-overlay').addEventListener(
-  'change',
-  (event) => {
-    const enabled = (event.target as HTMLInputElement).checked;
-    currentDebug().enabled = enabled;
-    if (!enabled) {
-      currentDebug().paused = false;
-      currentDebug().speed = 1;
-      required<HTMLSelectElement>('#debug-speed').value = '1';
-    }
-  },
-);
-required('#debug-pause').addEventListener('click', () => {
-  currentDebug().paused = !currentDebug().paused;
-});
-required('#debug-step').addEventListener('click', () => currentDebug().step());
-required<HTMLSelectElement>('#debug-speed').addEventListener(
-  'change',
-  (event) => {
-    currentDebug().speed = Number((event.target as HTMLSelectElement).value);
-  },
-);
-let lastDebugEvents = '';
-bindDebugPanel(
-  required('.settings-panel'),
-  required('#debug-overlay'),
-  required('#debug-controls'),
-  () => {
-    renderDebug();
-    const debug = currentDebug();
-    required('#debug-pause').textContent = debug.paused ? 'Resume' : 'Pause';
-    required('#debug-pause').setAttribute('aria-pressed', String(debug.paused));
-    required('#debug-time').textContent =
-      `${debug.paused ? 'Paused' : 'Running'} · ${debug.time.toFixed(2)} s · ${debug.speed}×`;
-    const events = debug.events.join('\n');
-    if (events !== lastDebugEvents) {
-      lastDebugEvents = events;
-      required('#debug-events').replaceChildren(
-        ...debug.events.map((text) => {
-          const li = document.createElement('li');
-          li.textContent = text;
-          return li;
-        }),
-      );
-    }
-  },
-);
+bindDebugControls(currentDebug, () => renderDebug());

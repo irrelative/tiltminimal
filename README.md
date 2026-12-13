@@ -253,3 +253,9 @@ controls and replay files. See [the tactic contracts](docs/tactics-lab-spec.md).
 
 The 78 cases include direct Shatz passes from both flippers with one- and
 two-frame taps, matched no-tap controls and fast passive inlane feeds.
+
+For seeded reports, contact profiles and browser benchmarks see
+[gameplay baselines](docs/game-baselines.md). Rules coverage lives in
+`src/validation/rules-coverage.ts`, ball effects in
+`src/render/canvas-renderer-ball.ts`, and debug controls and diagnostic
+exports in `src/app/debug-panel.ts` and `src/app/replay-export.ts`.

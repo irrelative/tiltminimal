@@ -87,3 +87,17 @@ Backing bytes estimate four bytes per pixel and exclude GPU copies. The
 initial allocation dropped about 94%. First paint includes text, so it cannot
 establish when every preview was drawn. Heap readings varied between runs.
 These results do not establish startup latency on physical phone hardware.
+
+## Replay review
+
+After recovery, the 72 recorded games reproduced their final state hashes.
+Andromeda game 3 drained in 3.9, 2.3 and 2.4 seconds after launch. In games
+4 and 5 the reactive controller never flipped during any of the six turns.
+No Andromeda run hit guard drop 6 or the lock saucer. Starlight game 5 lost
+four of five turns to the right, including three turns under five seconds.
+
+Compare human plunge strengths and feeds to the flippers before adjusting
+either table. Without aimed shots, a missing lock is weak evidence for
+changing guard geometry. Switchyard's passive validation probes at (796, 556)
+and (796, 436) still warn about stationary balls. Keep these physical warnings
+visible independently of live recovery.
