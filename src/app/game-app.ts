@@ -150,10 +150,10 @@ if (route !== 'physics') {
   playControls = new PlayControls(
     playControlsHost,
     () => ruleCard.close(),
-    (loop) => {
+    async (loop) => {
       const recording = loop.getShareRecording(state.tableId);
       if (recording)
-        void import('./replay-ui').then(({ openReplayEditor }) =>
+        await import('./replay-ui').then(({ openReplayEditor }) =>
           openReplayEditor(recording),
         );
     },

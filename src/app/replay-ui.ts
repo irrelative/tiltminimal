@@ -45,7 +45,7 @@ const countRetry = () => {
   );
 };
 
-export function openReplayEditor(recording: PlaytestArtifact): void {
+export function openReplayEditor(recording: PlaytestArtifact): Promise<void> {
   const timeline = timelineForRecording(recording);
   const last = timeline.times.length - 1;
   const duration = timeline.times[last];
@@ -239,6 +239,9 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
   document.body.append(dialog);
   dialog.showModal();
   update();
+  return new Promise((resolve) =>
+    dialog.addEventListener('close', () => resolve(), { once: true }),
+  );
 }
 
 export async function showReplay(id: string): Promise<void> {

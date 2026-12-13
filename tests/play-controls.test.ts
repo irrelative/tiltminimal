@@ -165,3 +165,26 @@ it('pauses when the document is hidden and stays paused when visible again', () 
   expect(f.loop.suspended).toBe(false);
   hidden.mockRestore();
 });
+
+it('blocks live game restarts during game-over practice until the editor closes', async () => {
+  const f = fixture();
+  const host = document.createElement('div');
+  let close!: () => void;
+  const controls = new PlayControls(
+    host,
+    () => {},
+    () =>
+      new Promise((resolve) => {
+        close = resolve;
+      }),
+  );
+  const loop = { ...f.loop, hasShareRecording: true };
+  f.state.status = 'game-over';
+  controls.observe(f.state, loop as unknown as GameLoop);
+  host.querySelectorAll('button')[2].click();
+  controls.observe(f.state, loop as unknown as GameLoop);
+  expect(loop.suspended).toBe(true);
+  close();
+  await Promise.resolve();
+  expect(loop.suspended).toBe(false);
+});

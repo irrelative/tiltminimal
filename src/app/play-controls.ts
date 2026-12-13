@@ -14,6 +14,7 @@ export class PlayControls {
   private loop?: GameLoop;
   private state?: GameState;
   private userPaused = false;
+  private editingReplay = false;
   private ruleCardOpen = false;
   private launchDismissed = false;
   private launchKey?: string;
@@ -22,7 +23,7 @@ export class PlayControls {
   constructor(
     host: HTMLElement,
     private readonly closeRuleCard: () => void,
-    private readonly shareRecording?: (loop: GameLoop) => void,
+    private readonly shareRecording?: (loop: GameLoop) => Promise<void>,
   ) {
     const interrupt = () => {
       if (!this.loop) return;
@@ -61,8 +62,17 @@ export class PlayControls {
     this.share.type = 'button';
     this.share.textContent = 'Practice / Share replay';
     this.share.hidden = true;
-    this.share.addEventListener('click', () => {
-      if (this.loop) this.shareRecording?.(this.loop);
+    this.share.addEventListener('click', async () => {
+      if (!this.loop || !this.shareRecording || this.editingReplay) return;
+      this.editingReplay = true;
+      this.syncSuspension();
+      try {
+        await this.shareRecording(this.loop);
+      } finally {
+        this.editingReplay = false;
+        this.syncSuspension();
+        this.render();
+      }
     });
     this.panel.append(
       this.title,
@@ -135,7 +145,9 @@ export class PlayControls {
   }
 
   private syncSuspension(): void {
-    if (this.loop) this.loop.suspended = this.userPaused || this.ruleCardOpen;
+    if (this.loop)
+      this.loop.suspended =
+        this.userPaused || this.ruleCardOpen || this.editingReplay;
   }
 
   private render(): void {

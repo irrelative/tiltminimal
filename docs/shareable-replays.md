@@ -51,3 +51,7 @@ the attempt. Survival requires ten seconds of live play without a turn-ending
 drain. The attempt stops and reports success or a miss. Goals are limited to
 supported devices on the recorded table and survival. They do not affect
 playback or replay verification.
+
+The underlying game stays suspended while the editor is open, including
+after game over. Plunging in practice cannot start a new scored game.
+Closing the editor restores the prior pause or game-over controls.
