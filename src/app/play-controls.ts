@@ -180,7 +180,7 @@ export class PlayControls {
     const text = paused
       ? 'Use Resume when you’re ready to play.'
       : over
-        ? `Final score: ${this.state.score.toLocaleString()}`
+        ? `Final score: ${this.state.score.toLocaleString()}${this.loop.summary ? ' · ' + this.loop.summary.describe(this.state.score) : ''}`
         : this.state.lockedBalls.length
           ? 'Ball locked. Launch the replacement ball to continue.'
           : `Ball ${this.state.rules.currentBall} of ${this.state.rules.ballsPerGame}`;

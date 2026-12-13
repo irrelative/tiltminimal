@@ -50,7 +50,7 @@ are below it. The layout reserves space for display cutouts and the home indicat
 Switching apps, locking the screen, losing focus, or rotating pauses the game;
 tap **Resume** to continue. Portrait orientation gives the largest table on phones.
 
-After **Game over**, the playfield shows your final score and **Play again**.
+After **Game over**, the playfield shows your final score, longest ball in active seconds, best single switch award (excluding drain bonuses), applicable jackpots and the difference from any prior personal best. Choose **Play again** to restart.
 You can also hold Up Arrow to start another game. Replay resets the score,
 balls, and table progress. Pause clears held controls and cancels a partial
 plunger pull; release and press again after resuming.

@@ -8,7 +8,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ## P2 — Help players understand their progress
 
-- [ ] **Add a game summary.** Show longest ball, highest-scoring shot, jackpots where applicable and the difference from the previous personal best. Capture the previous best before recording the new score.
 - [ ] **Resume interrupted games.** Save a versioned local checkpoint and offer to resume paused after a reload. Test locked balls, multiball, incompatible saves and unavailable storage. Clear completed games so scores cannot be recorded twice.
 
 ## P3 — Expand practice and replay challenges

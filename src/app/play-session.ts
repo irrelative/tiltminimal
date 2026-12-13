@@ -15,7 +15,7 @@ interface StartStandalonePlaySessionOptions {
   renderer: CanvasRenderer;
   gameAudio: GameAudio;
   modeTitle: HTMLElement;
-  onGameOver?: (score: number) => void;
+  onGameOver?: (score: number, loop: GameLoop) => void;
   onStateChange?: (state: GameState, loop: GameLoop) => void;
   playDebugStatus: HTMLElement;
   playDebugPosition: HTMLElement;
@@ -54,7 +54,9 @@ export const startStandalonePlaySession = ({
 
   modeTitle.textContent = board.name;
   const analytics = createGameAnalytics(activeTable.id);
-  const recordScore = createGameScoreRecorder((score) => onGameOver?.(score));
+  const recordScore = createGameScoreRecorder((score) =>
+    onGameOver?.(score, loop),
+  );
   let latest: GameState;
   loop.setOnStateChange((nextState) => {
     analytics.observe(

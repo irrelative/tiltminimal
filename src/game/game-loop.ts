@@ -1,3 +1,4 @@
+import { GameSummary } from './game-summary';
 import { FramePerformance } from './frame-performance';
 import { PhysicsDebug, recordDebugEvents } from './physics-debug';
 import type { InputSource, InputState } from '../input/keyboard-input';
@@ -15,6 +16,7 @@ import { ReplayRecorder } from '../playtest/recorder';
 import { clampFrameDeltaSeconds } from './physics-engine-types';
 
 export class GameLoop {
+  summary: GameSummary;
   private isSuspended = false;
   private pausedRecording?: PlaytestArtifact;
 
@@ -52,6 +54,7 @@ export class GameLoop {
     private readonly renderer: CanvasRenderer,
     private readonly audio?: GameAudio,
   ) {
+    this.summary = new GameSummary(board.themeId);
     this.state = initializeRulesState(this.state, this.board);
     this.recorder = new ReplayRecorder(this.board, this.state);
     this.lastInputState = this.input.getState();
@@ -112,6 +115,7 @@ export class GameLoop {
   }
 
   private beginNewGame(): void {
+    this.summary = new GameSummary(this.board.themeId);
     this.pausedRecording = undefined;
     this.debug.clear();
     this.state = initializeRulesState(
@@ -167,6 +171,7 @@ export class GameLoop {
           this.board,
           input,
           deltaSeconds,
+          this.summary,
         );
         recordDebugEvents(result.events);
         return result;

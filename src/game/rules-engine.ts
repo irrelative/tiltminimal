@@ -1,3 +1,4 @@
+import type { GameSummary } from './game-summary';
 import { lockCapturedBall, releaseLockedBalls } from './multiball';
 import type { BoardDefinition } from '../types/board-definition';
 import { defaultRulesScript } from './rules-defaults';
@@ -102,6 +103,7 @@ export const applyRulesFrame = (
   board: BoardDefinition,
   events: GameEvent[],
   deltaSeconds: number,
+  summary?: GameSummary,
 ): GameState => {
   const compiled = getCompiledRulesModule(board.rulesScript);
   const context = createRulesContext(state, board, compiled.module);
@@ -114,7 +116,13 @@ export const applyRulesFrame = (
   }
 
   for (const event of events) {
+    const before = state.score;
     compiled.module.onEvent?.(event, context);
+    summary?.award(
+      event,
+      state.score - before,
+      state.additionalBalls.length > 0,
+    );
   }
 
   return state;

@@ -202,7 +202,8 @@ const restart = (): void => {
         exportReplay.disabled = !loop.recorder.hasFrames;
         exportIssue.disabled = !loop.recorder.hasIssue;
       },
-      onGameOver: (score) => {
+      onGameOver: (score, loop) => {
+        loop.summary.previousBest = highScores.get(state.tableId)[0];
         highScores.record(state.tableId, score);
         showHighScores();
       },
