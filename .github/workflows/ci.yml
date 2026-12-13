@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  schedule:
+    - cron: '17 5 * * 1'
   pull_request:
   push:
     branches:
@@ -20,14 +22,35 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Lint
-        run: npm run lint
+        run: make lint
 
       - name: Build
-        run: npm run build
+        run: make build
 
       - name: Test
-        run: npm test
+        run: make test
 
+
+      - name: Validate every built-in table
+        run: make validate-table TABLE=--all
+
+      - name: Check seeded games and tactics
+        run: |
+          make playtest ARGS="--suite game --seed 1979 --games 8 --output playtest-results/smoke"
+          make playtest ARGS="--suite tactics --output playtest-results/contracts"
+
+      - name: Profile physics and run deep investigations
+        if: github.event_name == 'schedule'
+        run: |
+          make profile-performance > playtest-results/profile.txt
+          make playtest ARGS="--preset deep --seed 1979 --output playtest-results/deep"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-reports
+          path: playtest-results/
+          retention-days: 14

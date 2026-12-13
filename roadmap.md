@@ -8,8 +8,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ### Continuous integration
 
-- [ ] **Make builds reproducible.** Use `npm ci` in the [CI workflow](.github/workflows/ci.yml) and run lint, build and tests through the Makefile.
-- [ ] **Catch gameplay regressions on pull requests.** Validate every built-in table and run a short seeded playtest. Schedule longer physics and gameplay runs and retain failure replays and benchmark reports.
 - [ ] **Add browser coverage.** Test gallery selection, launch, flippers, pause, resume and replay retry with desktop and mobile controls. Capture deterministic screenshots at fixed game states to catch visual regressions.
 
 ## P2 — Help players understand their progress

@@ -54,3 +54,11 @@ Run `make profile-performance` before and after contact changes. Compare
 units/s, direction clockwise from +x in degrees and x/y spin in radians/s.
 Review changes to the contact frame or collider before updating expectations.
 The separate timing measurements depend on hardware and system load.
+
+## Continuous integration
+
+CI uses Node 22 and `npm ci` before the Makefile checks. Every pull request
+validates all tables, runs eight games per table with seed 1979 and checks
+the tactic suite. Monday at 05:17 UTC also runs the contact and timing
+profile and the deep preset. Download gameplay-reports within 14 days to
+inspect the run summaries and replay files, including failed runs.
