@@ -198,3 +198,11 @@ describe('replay API', () => {
     expect(prepare).not.toHaveBeenCalled();
   });
 });
+
+it('accepts a table goal and rejects an unsupported one', () => {
+  const clip = switchyardDemo();
+  expect(parseReplay({ ...clip, goal: 'drop-target-hit' }).goal).toBe(
+    'drop-target-hit',
+  );
+  expect(() => parseReplay({ ...clip, goal: 'unknown' })).toThrow();
+});

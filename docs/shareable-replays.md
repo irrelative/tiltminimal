@@ -1,6 +1,6 @@
 # Shareable replays
 
-Pause on a playable table or finish the game, then choose **Share replay**. The
+Pause on a playable table or finish the game, then choose **Practice / Share replay**. The
 editor opens with approximately the last eight seconds from the current recording
 segment. Trim it to 1–12 seconds. Scrub to a frame with a live ball and set the
 retry start, then create and copy the link. Pauses, ball resets, and new games
@@ -36,3 +36,18 @@ Aggregate publish, open, and retry counts are stored in `replay_counts` by UTC
 day. They contain no replay IDs, player identifiers, or recorded inputs. Query
 `SELECT day, event, total FROM replay_counts ORDER BY day DESC, event` in D1 to
 review usage.
+
+## Local practice and optional goals
+
+Pause after a shot on any table, move Preview to a live frame and choose
+**Set retry start to preview**. Choose a goal or free practice and press
+**Practice shot**. **Restart shot** clones the same ball motion, flippers,
+devices and rule progress each time. Closing returns to the paused game.
+Practice runs locally without uploading, changing scores or saving progress.
+
+**Create link** includes the selected goal with the seven-day clip. The
+viewer shows it before retry. A device goal requires a matching event during
+the attempt. Survival requires ten seconds of live play without a turn-ending
+drain. The attempt stops and reports success or a miss. Goals are limited to
+supported devices on the recorded table and survival. They do not affect
+playback or replay verification.

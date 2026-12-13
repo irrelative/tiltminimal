@@ -1,3 +1,4 @@
+import { shotGoals } from './goals';
 import { BUILT_IN_TABLES } from '../boards/table-library';
 import { advanceGameFrame } from '../game/advance-game';
 import { createInitialGameState, type GameState } from '../game/game-state';
@@ -27,6 +28,7 @@ export interface ReplayClip extends ReplayFrames {
   simulationVersion: number;
   tableId: string;
   retryFrame: number;
+  goal?: string;
   finalHash: string;
 }
 
@@ -179,6 +181,7 @@ export const parseReplay = (value: unknown): ReplayClip => {
   const durations = clip.frameDurations;
   if (
     !table ||
+    (clip.goal !== undefined && !shotGoals(table.board).has(clip.goal)) ||
     !Array.isArray(durations) ||
     durations.length > 2880 ||
     durations.some((dt) => typeof dt !== 'number' || !(dt > 0 && dt <= 0.1)) ||

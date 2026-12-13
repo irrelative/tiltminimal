@@ -6,11 +6,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 - [ ] **Tune difficulty using the [baselines](docs/game-baselines.md).** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
 
-## P3 — Expand practice and replay challenges
-
-- [ ] **Practice shots on regular tables.** Extend [replay retry](docs/shareable-replays.md) and Tactics Lab with a shot picker and instant restart from a saved position. Reset ball motion, flippers and rule progress consistently on every attempt. Keep practice results separate from regular high scores.
-- [ ] **Share a shot with a goal.** Build on existing seven-day replay links by attaching a success condition, such as completing an orbit. Show the goal before retry and give immediate feedback after each attempt.
-
 ## P4 — Give players reasons to return
 
 - [ ] **Track table-specific achievements.** Start with milestones such as a first multiball or a completed target bank. Persist progress locally and verify that replay playback cannot unlock awards.

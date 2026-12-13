@@ -1,9 +1,8 @@
-import { advanceGameFrame } from '../game/advance-game';
-import { clampFrameDeltaSeconds } from '../game/physics-engine-types';
-import { PlayInput } from '../input/keyboard-input';
+import { practiceShot } from './shot-practice';
+import { shotGoals } from '../replay/goals';
 import { CanvasRenderer } from '../render/canvas-renderer';
 import type { PlaytestArtifact } from '../playtest/artifact';
-import { idle } from '../playtest/simulation';
+
 import {
   MAX_CLIP_SECONDS,
   parseReplay,
@@ -53,7 +52,7 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
   const dialog = document.createElement('dialog');
   dialog.className = 'replay-dialog';
   const heading = document.createElement('h2');
-  heading.textContent = 'Share replay';
+  heading.textContent = 'Practice or share a shot';
   dialog.setAttribute('aria-label', heading.textContent);
   const close = button('Close', () => dialog.close());
   const canvas = canvasFor(recording.board.name);
@@ -95,6 +94,44 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
   published.append(link, copy);
   let marker = -1;
   let busy = false;
+  const goal = document.createElement('select');
+  goal.setAttribute('aria-label', 'Shot goal');
+  goal.add(new Option('Free practice', ''));
+  for (const [value, label] of shotGoals(recording.board))
+    goal.add(new Option(label, value));
+  let stopAttempt: (() => void) | undefined;
+  const practice = button('Practice shot', () => {
+    stopAttempt?.();
+    stopAttempt = practiceShot(
+      canvas,
+      renderer,
+      recording.board,
+      timeline.stateAt(marker),
+      status,
+      goal.value,
+    );
+    practice.textContent = 'Restart shot';
+  });
+  const cancel = () => {
+    stopAttempt?.();
+    stopAttempt = undefined;
+    practice.textContent = 'Practice shot';
+  };
+  dialog.addEventListener('close', cancel);
+  const interrupt = () => {
+    if (document.hidden) {
+      cancel();
+      update();
+    }
+  };
+  document.addEventListener('visibilitychange', interrupt);
+  dialog.addEventListener('close', () =>
+    document.removeEventListener('visibilitychange', interrupt),
+  );
+  goal.addEventListener('change', () => {
+    published.hidden = true;
+    update();
+  });
   const publish = button('Create link', () => {
     if (publish.disabled) return;
     const clip = timeline.clip(
@@ -103,6 +140,7 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
       end.input.valueAsNumber,
       marker,
     );
+    if (goal.value) clip.goal = goal.value;
     busy = true;
     published.hidden = true;
     update();
@@ -142,6 +180,8 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
   });
 
   function update() {
+    cancel();
+    goal.disabled = busy;
     const first = start.input.valueAsNumber;
     const stop = end.input.valueAsNumber;
     const frame = cursor.input.valueAsNumber;
@@ -158,6 +198,7 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
     const seconds = timeline.times[stop] - timeline.times[first];
     mark.disabled =
       busy || frame < first || frame >= stop || state.status !== 'playing';
+    practice.disabled = busy || marker < 0;
     publish.disabled =
       busy ||
       marker < 0 ||
@@ -186,6 +227,8 @@ export function openReplayEditor(recording: PlaytestArtifact): void {
     end.wrap,
     cursor.wrap,
     mark,
+    goal,
+    practice,
     status,
     publish,
     close,
@@ -239,7 +282,7 @@ export async function showReplay(id: string): Promise<void> {
     const board = table.board;
     const canvas = canvasFor(board.name);
     const renderer = new CanvasRenderer(canvas);
-    const input = new PlayInput(canvas);
+    let stopAttempt: (() => void) | undefined;
     const last = timeline.times.length - 1;
     const scrubber = slider('Replay position', last);
     const retryState = timeline.stateAt(clip.retryFrame);
@@ -249,7 +292,8 @@ export async function showReplay(id: string): Promise<void> {
     let playing = false;
     const stop = () => {
       cancelAnimationFrame(raf);
-      if (active) input.disconnect();
+      stopAttempt?.();
+      stopAttempt = undefined;
       active = false;
       playing = false;
       canvas.classList.remove('replay-live');
@@ -287,41 +331,18 @@ export async function showReplay(id: string): Promise<void> {
     const retry = button('Try this shot', () => {
       stop();
       active = true;
-      canvas.classList.add('replay-live');
-      input.connect();
-      input.reset();
-      canvas.focus();
       play.hidden = scrubber.wrap.hidden = true;
       watch.hidden = false;
       retry.textContent = 'Retry again';
-      status.textContent = 'Use ← / → or hold the lower corners to flip.';
       countRetry();
-      let state = structuredClone(retryState);
-      let previous = performance.now();
-      renderer.renderGame(board, state, idle);
-      const tick = (now: number) => {
-        const previousStatus = state.status;
-        const controls = input.getState();
-        const dt = clampFrameDeltaSeconds((now - previous) / 1000);
-        previous = now;
-        const result = advanceGameFrame(state, board, controls, dt);
-        state = result.state;
-        if (state.status !== previousStatus)
-          status.textContent =
-            state.status === 'waiting-launch'
-              ? 'Hold ↑, then release, or swipe down on the right to launch.'
-              : 'Use ← / → or hold the lower corners to flip.';
-        renderer.renderGame(board, state, controls);
-        if (
-          result.events.some(({ type }) => type === 'ball-drained') ||
-          state.status === 'game-over'
-        ) {
-          stop();
-          status.textContent =
-            'Ball ended. Retry the shot or watch the replay.';
-        } else raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
+      stopAttempt = practiceShot(
+        canvas,
+        renderer,
+        board,
+        retryState,
+        status,
+        clip.goal,
+      );
     });
     const watch = button('Watch replay', () => {
       stop();
@@ -360,6 +381,11 @@ export async function showReplay(id: string): Promise<void> {
     const actions = document.createElement('div');
     actions.className = 'replay-actions';
     actions.append(play, retry, watch);
+    if (clip.goal) {
+      const goal = document.createElement('p');
+      goal.textContent = 'Goal — ' + shotGoals(board).get(clip.goal);
+      view.append(goal);
+    }
     view.append(canvas, scrubber.wrap, actions);
     draw();
     if (id === 'switchyard-demo')

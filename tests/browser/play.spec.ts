@@ -51,6 +51,12 @@ test('select, launch, flip, pause and retry a recorded shot', async ({
   }
   await page.locator('.play-pause').click();
   await expect(page.locator('.play-pause')).toHaveText('Resume');
+  await page.getByText('Practice / Share replay').click();
+  await page.getByLabel('Shot goal').selectOption('survive');
+  await page.getByText('Practice shot', { exact: true }).click();
+  await page.getByText('Restart shot').click();
+  await expect(page.locator('.replay-live')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.locator('.play-pause').click();
   await expect(page.locator('.play-pause')).toHaveText('Pause');
   await page.reload();

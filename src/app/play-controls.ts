@@ -59,7 +59,7 @@ export class PlayControls {
     this.replay.textContent = 'Play again';
     this.replay.hidden = true;
     this.share.type = 'button';
-    this.share.textContent = 'Share replay';
+    this.share.textContent = 'Practice / Share replay';
     this.share.hidden = true;
     this.share.addEventListener('click', () => {
       if (this.loop) this.shareRecording?.(this.loop);
