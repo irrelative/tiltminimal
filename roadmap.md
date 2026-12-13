@@ -4,7 +4,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ## P0 — Fix known issues and reduce background work
 
-- [ ] **Resolve four failing Shatz passes.** Run `make playtest ARGS='--suite tactics'` and inspect the diagnostic replays. The ball hits the receiving flipper before entering the opposite inlane. Check shot timing, geometry and contact physics against the [Tactics Lab contract](docs/tactics-lab-spec.md). Preserve the no-flip controls, replace the [expected failures and rebound assertion](tests/tactics-playtest.test.ts) with passing regressions, and verify all 60 cases.
 - [ ] **Skip hidden debug updates.** [Play sessions](src/app/play-session.ts) format and write ball data every frame, and [the app](src/app/game-app.ts) polls debug state every 100 ms. Gate these updates on visibility while keeping scoring and controls active. Verify that opening the panel immediately shows current values.
 
 ## P1 — Measure and protect gameplay quality

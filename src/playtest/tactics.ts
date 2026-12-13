@@ -38,6 +38,7 @@ export interface TacticCase {
   delay: number;
   hz?: number;
   pressFrames?: number;
+  receiverDelay?: number;
   initialPosition?: number;
   control?: 'early' | 'late' | 'none';
 }
@@ -103,26 +104,22 @@ export const tacticCases = (): TacticCase[] =>
       delay: -1,
       control: 'none',
     });
-    for (const delay of [46, 47])
+    // Roll to the tip and leave the opposite bat down until the ball
+    // clears the heel. The control omits only the source tap.
+    for (const pressFrames of [1, 2, 0])
       cases.push({
         tactic: 'shatz',
         source,
         speed: 0,
-        delay,
-        pressFrames: 2,
-        initialPosition: 0.3,
+        delay: 107,
+        pressFrames,
+        receiverDelay: 130,
+        initialPosition: 0.43,
+        control: pressFrames === 0 ? 'none' : undefined,
       });
-    cases.push({
-      tactic: 'shatz',
-      source,
-      speed: 0,
-      delay: 1200,
-      control: 'none',
-      initialPosition: 0.3,
-    });
     return cases.map((c) => ({
       ...c,
-      id: `tactics-lab/tactics/${source}/${c.tactic}/${c.speed}/${c.delay}${c.hz ? `/${c.hz}hz` : ''}`,
+      id: `tactics-lab/tactics/${source}/${c.tactic}/${c.speed}/${c.delay}${c.hz ? `/${c.hz}hz` : ''}${c.tactic === 'shatz' ? `/tap-${c.pressFrames}` : ''}`,
     }));
   });
 
@@ -205,8 +202,8 @@ export const tacticInput = (
   if (['post-pass', 'shatz', 'bump-pass'].includes(recipe.tactic))
     return {
       ...idle,
-      leftPressed: true,
-      rightPressed: true,
+      leftPressed: frame >= (recipe.receiverDelay ?? 0),
+      rightPressed: frame >= (recipe.receiverDelay ?? 0),
       [key]:
         recipe.tactic === 'bump-pass'
           ? false
@@ -428,7 +425,10 @@ export const runTacticCase = (
     m.receiverContact ||=
       (recipe.tactic === 'inlane-feed' || m.firstContactFrame >= 0) &&
       other.distance <= other.radius + state.ball.radius + 1;
-    if (!m.inlaneUp) m.receiverBeforeEntry ||= m.receiverContact;
+    if (!m.inlaneUp)
+      m.receiverBeforeEntry ||= m.receiverContact || debug.contacts.some(
+        (c) => c.collider?.kind === 'flipper' && c.collider.index === receiver,
+      );
     m.poweredSourceContact ||= debug.contacts.some(
       (c) =>
         c.collider?.kind === 'flipper' &&

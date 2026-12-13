@@ -248,5 +248,5 @@ passive posts. Run `make playtest ARGS='--suite tactics'` to assert dead bounces
 held/live/drop catches, post passes, bump passes and short Shatz lobs, with timing
 controls and replay files. See [the tactic contracts](docs/tactics-lab-spec.md).
 
-The current tactic run passes 56/60 cases; four Shatz samples fail the direct
-inlane-entry assertion and save diagnostic replays. They remain visible failures.
+The 78 cases include direct Shatz passes from both flippers with one- and
+two-frame taps, matched no-tap controls and fast passive inlane feeds.

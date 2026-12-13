@@ -26,7 +26,7 @@ it('provides a practice table without scoring mechanisms or powered slings', () 
   expect(table.board.flippers).toHaveLength(2);
   expect(table.board.posts.length).toBeGreaterThanOrEqual(2);
 });
-it.each(tacticCases().filter((c) => c.tactic !== 'shatz' || c.control))(
+it.each(tacticCases())(
   '$id satisfies the observable tactic contract',
   (recipe) => {
     const result = runTacticCase(table, recipe, 'test');
@@ -89,21 +89,53 @@ it('reports a real dead-bounce failure if the receiver is moved out of reach', (
   expect(result.artifact.findings[0].code).toBe('tactic-failed');
 });
 
-// Keep the physical expectation explicit. These samples currently bounce off
-// the receiver before entering its inlane; the CLI reports them as failures.
-// An unexpected pass forces removal of this known-failure annotation.
-it.fails.each(tacticCases().filter((c) => c.tactic === 'shatz' && !c.control))(
-  '$id enters the inlane directly before receiving-flipper contact',
-  (recipe) => {
-    expect(runTacticCase(table, recipe, 'test').errors).toEqual([]);
+it.each([0, 1])('verifies both direct Shatz taps from source %i', (source) => {
+  const shots = tacticCases().filter(
+    (c) => c.source === source && c.tactic === 'shatz',
+  );
+  expect(shots.map((c) => c.pressFrames)).toEqual([1, 2, 0]);
+  expect(new Set(shots.map((c) => c.id)).size).toBe(3);
+  for (const shot of shots) {
+    const { metrics, artifact } = runTacticCase(table, shot, 'test');
+    if (shot.control) {
+      expect(metrics.poweredSourceContact).toBe(false);
+      expect(metrics.inlaneUp).toBe(false);
+      continue;
+    }
+    expect(metrics).toMatchObject({
+      receiverBeforeEntry: false,
+      poweredSourceContact: true,
+      inlaneUp: true,
+      inlaneDown: true,
+      postContact: false,
+      upperContactBeforeEntry: false,
+      caught: true,
+    });
+    expect(metrics.releaseDistance).toBeGreaterThan(16);
+    expect(stateHash(replayArtifact(artifact))).toBe(artifact.finalHash);
+  }
+});
+
+it.each([46, 47])(
+  'rejects the old %i-frame Shatz rebound on both sides',
+  (delay) => {
+    for (const source of [0, 1]) {
+      const result = runTacticCase(
+        table,
+        {
+          id: 'receiver-rebound',
+          tactic: 'shatz',
+          source,
+          speed: 0,
+          delay,
+          pressFrames: 2,
+        },
+        'test',
+      );
+      expect(result.metrics.receiverBeforeEntry).toBe(true);
+      expect(result.errors).toContain(
+        'Shatz must enter the opposite inlane before touching the receiver flipper',
+      );
+    }
   },
 );
-
-it('detects the receiving-flipper rebound in the current Shatz sample', () => {
-  const recipe = tacticCases().find((c) => c.tactic === 'shatz' && !c.control)!;
-  const result = runTacticCase(table, recipe, 'test');
-  expect(result.metrics.receiverBeforeEntry).toBe(true);
-  expect(result.errors).toContain(
-    'Shatz must enter the opposite inlane before touching the receiver flipper',
-  );
-});
