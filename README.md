@@ -30,6 +30,8 @@ the rules implemented in this game.
 
 ## Playing
 
+Choose **Daily challenge** for a fresh attempt on today’s rotating table. Scores stay local and reset at midnight UTC. Regular table play has its own high scores, achievements and saved progress.
+
 The home page opens a **Select a table** preview gallery. Choosing a table puts
 its ID in the URL, for example `?table=double-crossed`, so refreshing starts the
 same table. Missing, invalid, or removed IDs show the gallery. Use the sidebar's

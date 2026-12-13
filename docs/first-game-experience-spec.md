@@ -90,3 +90,13 @@ The sidebar lists a table milestone and, on lock tables, first multiball.
 A check mark persists per table in local storage. When storage is unavailable
 it lasts for the page session. Only live game observations update milestones.
 Watching replays, practicing cloned shots and sandbox experiments cannot earn them.
+
+## Daily challenge
+
+The gallery's `?daily=1` link rotates through public scoring tables by UTC
+day number. Every attempt starts from normal game initialization with the
+same rules, ball allowance and manual plunge. Attempts are unlimited. Reset,
+debug tools and checkpoint restoration are disabled. Only games finished on
+the starting UTC date enter that day's local top five. Higher scores win,
+equal scores tie and updates that change simulation version start a separate
+score list. There is no public ranking. The clock and scores are local.

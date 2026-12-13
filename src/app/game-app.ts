@@ -1,3 +1,5 @@
+import { dailyChallenge } from './daily';
+import { SIMULATION_VERSION } from '../replay/clip';
 import { trackAchievements } from './achievements';
 import { bindDebugPanel } from './debug-panel';
 import { PlayControls } from './play-controls';
@@ -27,7 +29,7 @@ const showHighScores = (): void =>
   renderHighScores(
     required<HTMLOListElement>('#high-score-list'),
     required<HTMLElement>('#high-score-empty'),
-    highScores.get(state.tableId),
+    highScores.get(scoreKey),
   );
 const renderer = new CanvasRenderer(canvas);
 const audio = new GameAudio();
@@ -95,6 +97,24 @@ const state: {
   loop: null,
   sandbox: null,
 };
+const daily =
+  route === 'play' && new URLSearchParams(location.search).get('daily') === '1'
+    ? dailyChallenge()
+    : undefined;
+const scoreKey = daily
+  ? 'daily.' + daily.day + '.v' + SIMULATION_VERSION + '.' + state.tableId
+  : state.tableId;
+if (daily) {
+  required('#high-score-title').textContent =
+    'Daily top 5 · ' + daily.day + ' UTC';
+  modeCopy.textContent =
+    'Fresh game each attempt. Highest score wins. Local scores only.';
+  required<HTMLButtonElement>('#play-reset-ball').hidden = true;
+  const toggle = required<HTMLInputElement>('#debug-overlay');
+  toggle.checked = false;
+  toggle.disabled = true;
+  required<HTMLSelectElement>('#debug-speed').value = '1';
+}
 syncPerformance = (): void => {
   const meter = (state.loop ?? state.sandbox)?.performance;
   if (!meter) return;
@@ -192,6 +212,7 @@ const restart = (): void => {
       required('#achievements'),
     );
     const session = startStandalonePlaySession({
+      daily: !!daily,
       activeTable: table(),
       canvas,
       renderer,
@@ -209,8 +230,12 @@ const restart = (): void => {
         exportIssue.disabled = !loop.recorder.hasIssue;
       },
       onGameOver: (score, loop) => {
-        loop.summary.previousBest = highScores.get(state.tableId)[0];
-        highScores.record(state.tableId, score);
+        if (daily && dailyChallenge().day !== daily.day) {
+          modeCopy.textContent = 'Challenge ended. Reload for today’s table.';
+          return;
+        }
+        loop.summary.previousBest = highScores.get(scoreKey)[0];
+        highScores.record(scoreKey, score);
         showHighScores();
       },
       modeTitle,

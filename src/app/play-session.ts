@@ -11,6 +11,7 @@ import type { CanvasRenderer } from '../render/canvas-renderer';
 
 interface StartStandalonePlaySessionOptions {
   activeTable: BuiltInTable;
+  daily?: boolean;
   canvas: HTMLCanvasElement;
   shortFlipButtons?: Readonly<Record<'left' | 'right', HTMLButtonElement>>;
   renderer: CanvasRenderer;
@@ -26,6 +27,7 @@ interface StartStandalonePlaySessionOptions {
 
 export const startStandalonePlaySession = ({
   activeTable,
+  daily,
   canvas,
   shortFlipButtons,
   renderer,
@@ -55,8 +57,8 @@ export const startStandalonePlaySession = ({
 
   modeTitle.textContent = board.name;
   const analytics = createGameAnalytics(activeTable.id);
-  const checkpoint = new Checkpoint(activeTable);
-  const saved = checkpoint.load();
+  const checkpoint = daily ? undefined : new Checkpoint(activeTable);
+  const saved = checkpoint?.load();
   if (saved) {
     loop.restore(saved.state, saved.summary);
     analytics.exclude();
@@ -66,17 +68,18 @@ export const startStandalonePlaySession = ({
   );
   let latest: GameState;
   let nextSave = 0;
-  const save = () => checkpoint.save(latest, loop.summary);
+  const save = () => checkpoint?.save(latest, loop.summary);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) save();
   });
   loop.setOnStateChange((nextState) => {
-    analytics.observe(
-      nextState,
-      loop.suspended || loop.debug.paused || document.hidden,
-      loop.debug.enabled,
-    );
+    if (!daily)
+      analytics.observe(
+        nextState,
+        loop.suspended || loop.debug.paused || document.hidden,
+        loop.debug.enabled,
+      );
     const previous = latest?.status;
     latest = nextState;
     if (

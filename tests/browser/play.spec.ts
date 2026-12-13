@@ -69,3 +69,14 @@ test('select, launch, flip, pause and retry a recorded shot', async ({
   await page.getByText('Retry again').click();
   await expect(page.locator('.replay-live')).toBeVisible();
 });
+
+test('daily games start fresh with separate scores and no reset', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.daily-link').click();
+  await expect(page.locator('#high-score-title')).toContainText('Daily top 5');
+  await expect(page.locator('#play-reset-ball')).toBeHidden();
+  await expect(page.locator('#debug-overlay')).toBeDisabled();
+  await expect(page.locator('.play-pause')).toHaveText('Pause');
+});

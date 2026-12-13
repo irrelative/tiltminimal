@@ -1176,3 +1176,10 @@ body[data-session-route='physics'] .reset-ball-action {
     background: #162536;
   }
 }
+
+.daily-link {
+  display: block;
+  width: fit-content;
+  font-weight: 700;
+  margin-top: 0.75rem;
+}

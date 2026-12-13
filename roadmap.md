@@ -6,10 +6,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 - [ ] **Tune difficulty using the [baselines](docs/game-baselines.md).** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
 
-## P4 — Give players reasons to return
-
-- [ ] **Offer a daily challenge.** Give players the same table, starting state, rules and attempt conditions for the day. Define how scores are compared and how engine updates affect eligibility before introducing rankings.
-
 ## Ongoing engineering work
 
 - [ ] **Profile gallery startup on a lower-end phone.** Measure first render time, memory and downloaded JavaScript. [The gallery](src/app/table-selection.ts) draws every visible preview at board resolution. If drawing dominates, test cached thumbnails or lazy previews. If loading dominates, separate gallery metadata from on-demand table definitions.

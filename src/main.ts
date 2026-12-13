@@ -1,9 +1,20 @@
+import { dailyChallenge } from './app/daily';
 import { createAnalyticsSender } from './app/analytics';
 import { BUILT_IN_TABLES } from './boards/table-library';
 import { renderTableSelection } from './app/table-selection';
 import { buildReplayPath, getReplayId } from './app/routes';
 import './styles.css';
 
+const daily = dailyChallenge();
+const url = new URL(location.href);
+if (
+  url.searchParams.get('daily') === '1' &&
+  !/\/physics\/?$/.test(url.pathname) &&
+  !getReplayId(url.pathname, import.meta.env.BASE_URL)
+) {
+  url.searchParams.set('table', daily.table.id);
+  history.replaceState(history.state, '', url);
+}
 const selected = new URLSearchParams(window.location.search).get('table');
 const replay = getReplayId(location.pathname, import.meta.env.BASE_URL);
 if (replay) {
@@ -22,7 +33,12 @@ if (replay) {
     demo.className = 'replay-demo-link';
     demo.href = buildReplayPath('switchyard-demo', import.meta.env.BASE_URL);
     demo.textContent = 'Watch and retry a Switchyard shot →';
-    document.querySelector('#table-grid')!.before(demo);
+    const challenge = document.createElement('a');
+    challenge.href = '?daily=1';
+    challenge.className = 'daily-link';
+    challenge.textContent =
+      'Daily challenge · ' + daily.table.board.name + ' →';
+    document.querySelector('#table-grid')!.before(challenge, demo);
   }
   renderTableSelection(
     document.querySelector<HTMLElement>('#table-grid')!,
