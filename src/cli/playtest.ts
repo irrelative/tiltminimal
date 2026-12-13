@@ -1,3 +1,4 @@
+import { baseline } from '../playtest/game-baseline';
 import { tacticCases, runTacticCase } from '../playtest/tactics';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -160,6 +161,11 @@ try {
           scenario,
           revision,
         );
+        if (summary.game && suite === 'game')
+          writeFileSync(
+            join(output, 'cases', scenario.id.split('/').join('-') + '.json'),
+            JSON.stringify(artifact),
+          );
         summaries.push(summary);
         count++;
         frames += summary.frames;
@@ -248,6 +254,9 @@ try {
       artifacts,
       summaries,
       tactics,
+      baselines: tables
+        .map((t) => baseline(t.id, summaries))
+        .filter((b) => b.seeds.length),
       coverage: tables.map((t) => ({
         table: t.id,
         flippers: t.board.flippers.length,

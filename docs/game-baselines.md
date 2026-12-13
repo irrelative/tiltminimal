@@ -1,0 +1,33 @@
+# Seeded game baselines
+
+Run `make playtest ARGS='--suite game --games 8 --seed 1979'`. The game-only
+suite saves every replay under the output's cases directory. The report includes
+the source revision, strategy, individual seeds, sorted scores and per-device
+shot rates (fraction of runs hitting the device at least once). Unvisited
+devices have rate zero. Scores include partial games at the 60-second cutoff.
+Qualification means securing a lock or starting multiball. Tables without
+locks report zero. Lifetime covers playing time through a turn-ending drain,
+excluding launch waits and incomplete turns. Outlane estimates use the last
+pre-drain position outside the lower pivots. Individual multiball losses do
+not end a turn.
+
+## Initial eight runs per table
+
+Revision `d4c9e32a9b00:232d69ee347f422e`. Reactive 60 Hz controller, no aiming or nudging.
+
+| Table                | Finished | Drains | Median seconds | ≤5s | Left | Right | Qualified | Multiball | Score range  | Unhit devices |
+| -------------------- | -------- | ------ | -------------- | --- | ---- | ----- | --------- | --------- | ------------ | ------------- |
+| alien-star           | 2        | 11     | 13.15          | 1   | 1    | 3     | 1         | 1         | 3510–411610  | 2             |
+| just-one-more        | 1        | 12     | 12.73          | 5   | 5    | 3     | 2         | 2         | 15040–40540  | 0             |
+| classic-table        | 1        | 14     | 11.81          | 3   | 6    | 3     | 0         | 0         | 10590–36710  | 0             |
+| andromeda            | 6        | 19     | 5.62           | 8   | 0    | 16    | 0         | 0         | 19330–112500 | 5             |
+| double-crossed       | 5        | 18     | 10.88          | 2   | 3    | 6     | 1         | 1         | 23230–61880  | 0             |
+| harlem-globetrotters | 7        | 23     | 8.25           | 1   | 13   | 5     | 0         | 0         | 28200–134400 | 3             |
+| starlight-em         | 7        | 38     | 7.45           | 13  | 2    | 25    | 0         | 0         | 14850–63970  | 0             |
+| switchyard           | 5        | 21     | 16.43          | 5   | 4    | 8     | 0         | 0         | 8850–35620   | 0             |
+| tactics-lab          | 3        | 17     | 15.68          | 3   | 6    | 5     | 0         | 0         | 0–0          | 0             |
+
+Alien Star game 7 stopped early with a stationary ball. Andromeda and Starlight
+show a right-side bias worth comparing with human launch strengths. The
+[prior browser review](just-one-more-switchyard-playtest.md) used synthetic
+controls. These samples cannot establish human difficulty thresholds.

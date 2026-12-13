@@ -4,8 +4,7 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ## P1 — Measure and protect gameplay quality
 
-- [ ] **Establish a baseline for each table.** Run `make playtest` with fixed seeds and record ball lifetime, drains within five seconds, left and right outlane drains, shot completion rates, multiball qualification where applicable, and score distributions. Save the seeds, player strategy and engine revision with each report so runs can be reproduced.
-- [ ] **Tune difficulty using the baselines.** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
+- [ ] **Tune difficulty using the [baselines](docs/game-baselines.md).** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
 - [ ] **Recover stuck balls safely.** Capture reproducible stalls and distinguish them from deliberate cradles, locks, saucer holds and balls waiting to launch. Test that recovery resumes play without awarding points, losing a ball or duplicating a multiball participant.
 - [ ] **Benchmark spin and collisions.** Record rebound angles, speed and spin for repeatable rail, post and flipper contacts. Compare before and after physics changes, then run `make profile-performance` to check simulation cost.
 

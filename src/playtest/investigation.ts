@@ -1,3 +1,4 @@
+import { GameSample } from './game-baseline';
 import type { BuiltInTable } from '../boards/table-library';
 import type { GameState } from '../game/game-state';
 import type { InputState } from '../input/keyboard-input';
@@ -110,6 +111,8 @@ export const diagnoseFinding = (
 export interface RunSummary {
   id: string;
   suite: string;
+  game?: GameSample;
+  seed?: number;
   frames: number;
   seconds: number;
   outcome: string;
@@ -145,6 +148,8 @@ export const investigateScenario = (
   const summary: RunSummary = {
     id: scenario.id,
     suite: scenario.suite,
+    seed: scenario.seed,
+    game: scenario.suite === 'game' ? new GameSample() : undefined,
     frames: 0,
     seconds: 0,
     outcome: 'time-limit',
@@ -171,6 +176,13 @@ export const investigateScenario = (
     }
     artifact.frameDurations.push(stepSeconds);
     const next = advanceGameFrame(state, table.board, input, stepSeconds);
+    summary.game?.observe(
+      state,
+      next.state,
+      next.events,
+      stepSeconds,
+      table.board,
+    );
     state = next.state;
     summary.frames++;
     summary.seconds += stepSeconds;
