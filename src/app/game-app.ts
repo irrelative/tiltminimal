@@ -1,3 +1,4 @@
+import { trackAchievements } from './achievements';
 import { bindDebugPanel } from './debug-panel';
 import { PlayControls } from './play-controls';
 import { RuleCard } from './rule-card';
@@ -186,6 +187,10 @@ const restart = (): void => {
     state.sandbox = session.loop;
     state.loop = null;
   } else {
+    const achievements = trackAchievements(
+      state.tableId,
+      required('#achievements'),
+    );
     const session = startStandalonePlaySession({
       activeTable: table(),
       canvas,
@@ -196,6 +201,7 @@ const restart = (): void => {
         right: required<HTMLButtonElement>('#short-flip-right'),
       },
       onStateChange: (nextState, loop) => {
+        achievements(nextState);
         playControls?.observe(nextState, loop);
         shortFlipControls.hidden =
           nextState.status !== 'playing' || loop.suspended || loop.debug.paused;

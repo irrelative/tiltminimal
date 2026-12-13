@@ -83,3 +83,10 @@ counters. Resume clears held input. Resumed sessions skip analytics. Game over
 clears the checkpoint before recording the final score. Missing, incompatible
 or unreadable saves start a new game. Replay simulation version 4 includes
 the stationary-ball timer. Earlier links are incompatible.
+
+## Local achievements
+
+The sidebar lists a table milestone and, on lock tables, first multiball.
+A check mark persists per table in local storage. When storage is unavailable
+it lasts for the page session. Only live game observations update milestones.
+Watching replays, practicing cloned shots and sandbox experiments cannot earn them.

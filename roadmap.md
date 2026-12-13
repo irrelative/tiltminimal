@@ -8,7 +8,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ## P4 — Give players reasons to return
 
-- [ ] **Track table-specific achievements.** Start with milestones such as a first multiball or a completed target bank. Persist progress locally and verify that replay playback cannot unlock awards.
 - [ ] **Offer a daily challenge.** Give players the same table, starting state, rules and attempt conditions for the day. Define how scores are compared and how engine updates affect eligibility before introducing rankings.
 
 ## Ongoing engineering work
