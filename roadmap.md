@@ -6,10 +6,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 - [ ] **Tune difficulty using the [baselines](docs/game-baselines.md).** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
 
-### Continuous integration
-
-- [ ] **Add browser coverage.** Test gallery selection, launch, flippers, pause, resume and replay retry with desktop and mobile controls. Capture deterministic screenshots at fixed game states to catch visual regressions.
-
 ## P2 — Help players understand their progress
 
 - [ ] **Show the next objective.** Derive a short prompt from each table's current rules, such as “Hit RELEASE for multiball” on Andromeda after locking a ball. Verify that prompts update after drains and mode changes without obscuring play.

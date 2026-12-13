@@ -42,6 +42,11 @@ jobs:
           make playtest ARGS="--suite game --seed 1979 --games 8 --output playtest-results/smoke"
           make playtest ARGS="--suite tactics --output playtest-results/contracts"
 
+      - name: Exercise desktop and touch controls
+        run: |
+          npx playwright install --with-deps chromium
+          make browser-test
+
       - name: Profile physics and run deep investigations
         if: github.event_name == 'schedule'
         run: |

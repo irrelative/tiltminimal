@@ -61,3 +61,7 @@ preview-cloudflare:
 
 profile-performance:
 	npm run profile-performance
+
+.PHONY: browser-test
+browser-test:
+	npx --no-install playwright test

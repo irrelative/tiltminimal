@@ -62,3 +62,9 @@ validates all tables, runs eight games per table with seed 1979 and checks
 the tactic suite. Monday at 05:17 UTC also runs the contact and timing
 profile and the deep preset. Download gameplay-reports within 14 days to
 inspect the run summaries and replay files, including failed runs.
+
+Install Chromium once with `npx playwright install chromium`, then run
+`make browser-test`. Playwright starts Vite, exercises desktop keyboard and
+mobile touch input and compares two launch screenshots across a reload.
+CI retains the images in playtest-results/browser for cross-run review.
+Mobile emulation does not measure performance on physical phones.
