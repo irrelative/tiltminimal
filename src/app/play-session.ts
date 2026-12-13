@@ -40,6 +40,7 @@ export const startStandalonePlaySession = ({
   input: InputSource;
   loop: GameLoop;
   excludeAnalytics: () => void;
+  renderDebug: () => void;
 } => {
   const board = cloneBoardDefinition(activeTable.board);
   const input = new PlayInput(canvas, shortFlipButtons);
@@ -54,6 +55,7 @@ export const startStandalonePlaySession = ({
   modeTitle.textContent = board.name;
   const analytics = createGameAnalytics(activeTable.id);
   const recordScore = createGameScoreRecorder((score) => onGameOver?.(score));
+  let latest: GameState;
   loop.setOnStateChange((nextState) => {
     analytics.observe(
       nextState,
@@ -62,6 +64,10 @@ export const startStandalonePlaySession = ({
     );
     recordScore(nextState);
     onStateChange?.(nextState, loop);
+    latest = nextState;
+  });
+  const renderDebug = () => {
+    const nextState = latest;
     playDebugStatus.textContent = `${nextState.status} · Ball ${nextState.rules.currentBall}/${nextState.rules.ballsPerGame} · Score ${nextState.score}${nextState.additionalBalls.length || nextState.lockedBalls.length ? ` · ${nextState.status === 'playing' ? 1 + nextState.additionalBalls.length : 0} live / ${nextState.lockedBalls.length} locked` : ''}`;
     playDebugPosition.textContent = formatVector2(
       nextState.ball.position.x,
@@ -75,12 +81,13 @@ export const startStandalonePlaySession = ({
       nextState.ball.angularVelocity.x,
       nextState.ball.angularVelocity.y,
     );
-  });
+  };
   loop.start();
 
   return {
     input,
     loop,
+    renderDebug,
     excludeAnalytics: analytics.exclude,
   };
 };

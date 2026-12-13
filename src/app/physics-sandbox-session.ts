@@ -38,11 +38,13 @@ export const startPhysicsSandboxSession = ({
 
   modeTitle.textContent = `${board.name} Physics Sandbox`;
   loop.setOnStateChange((state) => {
-    const selected = getPhysicsSandboxDebugBall(state);
-
     pauseButton.textContent = state.paused ? 'Resume' : 'Pause';
     statusMessage.textContent =
       state.statusMessage ?? 'Click the playfield to spawn.';
+  });
+  const renderDebug = () => {
+    const state = loop.getState();
+    const selected = getPhysicsSandboxDebugBall(state);
     debugStatus.textContent = `${state.balls.length} active ball${state.balls.length === 1 ? '' : 's'}`;
 
     if (!selected) {
@@ -64,13 +66,14 @@ export const startPhysicsSandboxSession = ({
       selected.state.ball.angularVelocity.x,
       selected.state.ball.angularVelocity.y,
     );
-  });
+  };
   loop.start();
 
   return {
     board,
     input,
     loop,
+    renderDebug,
   };
 };
 

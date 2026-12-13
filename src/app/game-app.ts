@@ -1,3 +1,4 @@
+import { bindDebugPanel } from './debug-panel';
 import { PlayControls } from './play-controls';
 import { RuleCard } from './rule-card';
 import { UserSettingsStore } from './user-settings';
@@ -162,6 +163,7 @@ if (route !== 'physics') {
     },
   );
 }
+let renderDebug: () => void;
 const restart = (): void => {
   ruleCard.setTable(table());
   showHighScores();
@@ -180,6 +182,7 @@ const restart = (): void => {
       debugVelocity: required('#physics-debug-velocity'),
       debugSpin: required('#physics-debug-spin'),
     });
+    renderDebug = session.renderDebug;
     state.sandbox = session.loop;
     state.loop = null;
   } else {
@@ -209,6 +212,7 @@ const restart = (): void => {
       playDebugVelocity: required('#play-debug-velocity'),
       playDebugSpin: required('#play-debug-spin'),
     });
+    renderDebug = session.renderDebug;
     state.loop = session.loop;
     state.excludeAnalytics = session.excludeAnalytics;
     state.sandbox = null;
@@ -291,7 +295,6 @@ required<HTMLInputElement>('#debug-overlay').addEventListener(
   (event) => {
     const enabled = (event.target as HTMLInputElement).checked;
     currentDebug().enabled = enabled;
-    required<HTMLElement>('#debug-controls').hidden = !enabled;
     if (!enabled) {
       currentDebug().paused = false;
       currentDebug().speed = 1;
@@ -310,21 +313,27 @@ required<HTMLSelectElement>('#debug-speed').addEventListener(
   },
 );
 let lastDebugEvents = '';
-window.setInterval(() => {
-  const debug = currentDebug();
-  required('#debug-pause').textContent = debug.paused ? 'Resume' : 'Pause';
-  required('#debug-pause').setAttribute('aria-pressed', String(debug.paused));
-  required('#debug-time').textContent =
-    `${debug.paused ? 'Paused' : 'Running'} · ${debug.time.toFixed(2)} s · ${debug.speed}×`;
-  const events = debug.events.join('\n');
-  if (events !== lastDebugEvents) {
-    lastDebugEvents = events;
-    required('#debug-events').replaceChildren(
-      ...debug.events.map((text) => {
-        const li = document.createElement('li');
-        li.textContent = text;
-        return li;
-      }),
-    );
-  }
-}, 100);
+bindDebugPanel(
+  required('.settings-panel'),
+  required('#debug-overlay'),
+  required('#debug-controls'),
+  () => {
+    renderDebug();
+    const debug = currentDebug();
+    required('#debug-pause').textContent = debug.paused ? 'Resume' : 'Pause';
+    required('#debug-pause').setAttribute('aria-pressed', String(debug.paused));
+    required('#debug-time').textContent =
+      `${debug.paused ? 'Paused' : 'Running'} · ${debug.time.toFixed(2)} s · ${debug.speed}×`;
+    const events = debug.events.join('\n');
+    if (events !== lastDebugEvents) {
+      lastDebugEvents = events;
+      required('#debug-events').replaceChildren(
+        ...debug.events.map((text) => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          return li;
+        }),
+      );
+    }
+  },
+);

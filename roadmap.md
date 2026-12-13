@@ -2,10 +2,6 @@
 
 Start with repeatable gameplay checks so future changes to physics and table layouts are easier to judge. Priorities indicate suggested order. Check off an item once its outcome has been verified.
 
-## P0 — Fix known issues and reduce background work
-
-- [ ] **Skip hidden debug updates.** [Play sessions](src/app/play-session.ts) format and write ball data every frame, and [the app](src/app/game-app.ts) polls debug state every 100 ms. Gate these updates on visibility while keeping scoring and controls active. Verify that opening the panel immediately shows current values.
-
 ## P1 — Measure and protect gameplay quality
 
 - [ ] **Establish a baseline for each table.** Run `make playtest` with fixed seeds and record ball lifetime, drains within five seconds, left and right outlane drains, shot completion rates, multiball qualification where applicable, and score distributions. Save the seeds, player strategy and engine revision with each report so runs can be reproduced.

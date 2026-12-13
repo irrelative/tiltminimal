@@ -9,6 +9,11 @@ ball position, velocity, roll spin, and diagnostic status alongside the debuggin
 controls on both Game and Physics. Disabling it hides those readouts again; the
 game score and ball count remain on the playfield HUD.
 
+Sidebar diagnostics refresh immediately when shown and every 100 ms while
+visible. Closing Settings or hiding the tab stops the refresh timer. Closing
+Settings leaves the canvas overlay enabled. Score tracking, play controls and
+sandbox messages update independently of the diagnostic readouts.
+
 ## Inspection
 
 - Cyan outlines show solid collision geometry, including the moving flippers,
