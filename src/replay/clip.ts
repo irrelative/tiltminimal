@@ -12,7 +12,7 @@ import type { BoardDefinition } from '../types/board-definition';
 
 export const REPLAY_VERSION = 1;
 // Bump when built-in boards, game state, rules, or physics change replay results.
-export const SIMULATION_VERSION = 3;
+export const SIMULATION_VERSION = 4;
 export const MAX_CLIP_SECONDS = 12;
 export const MAX_CLIP_BYTES = 128 * 1024;
 
@@ -211,7 +211,12 @@ export const parseReplay = (value: unknown): ReplayClip => {
   )
     throw new Error('Invalid replay controls.');
 
-  const template = createInitialGameState(table.board);
+  validateGameState(state, table.board);
+  return clip;
+};
+
+export function validateGameState(state: GameState, board: BoardDefinition) {
+  const template = createInitialGameState(board);
   const shape: Partial<GameState> = { ...template };
   delete shape.additionalBalls;
   delete shape.lockedBalls;
@@ -222,7 +227,7 @@ export const parseReplay = (value: unknown): ReplayClip => {
     !Array.isArray(state.additionalBalls) ||
     state.additionalBalls.length > 3 ||
     !Array.isArray(state.lockedBalls) ||
-    state.lockedBalls.length > table.board.saucers.length
+    state.lockedBalls.length > board.saucers.length
   )
     throw new Error('Invalid replay starting state.');
   if (
@@ -241,7 +246,7 @@ export const parseReplay = (value: unknown): ReplayClip => {
       10000 ||
     !['idle', 'attack', 'settle'].includes(state.tableNudge.phase) ||
     ![null, 'left', 'right', 'up'].includes(state.tableNudge.direction) ||
-    Math.abs(state.plunger.pullback) > table.board.plunger.travel + 1 ||
+    Math.abs(state.plunger.pullback) > board.plunger.travel + 1 ||
     Math.abs(state.plunger.releaseSpeed) > 15000 ||
     !Object.values(state.rules.modes).every((mode) =>
       matches(mode, { timeRemainingMs: 0 }),
@@ -251,6 +256,9 @@ export const parseReplay = (value: unknown): ReplayClip => {
 
   const validBall = (ball: GameState['ball']) =>
     matches(ball, template.ball) &&
+    (ball.stall === undefined ||
+      (matches(ball.stall, { x: 0, y: 0, seconds: 0 }) &&
+        ball.stall.seconds >= 0)) &&
     ball.radius === template.ball.radius &&
     ball.mass === template.ball.mass &&
     ball.momentOfInertia === template.ball.momentOfInertia &&
@@ -260,11 +268,11 @@ export const parseReplay = (value: unknown): ReplayClip => {
     [ball.restingFlipper, ball.liveCatchFlipper].every(
       (index) =>
         index === undefined ||
-        (Number.isInteger(index) && !!table.board.flippers[index]),
+        (Number.isInteger(index) && !!board.flippers[index]),
     ) &&
     (ball.capturedSaucer === undefined ||
       (Number.isInteger(ball.capturedSaucer) &&
-        !!table.board.saucers[ball.capturedSaucer]));
+        !!board.saucers[ball.capturedSaucer]));
   if (
     !validBall(state.ball) ||
     !state.additionalBalls.every(validBall) ||
@@ -272,13 +280,12 @@ export const parseReplay = (value: unknown): ReplayClip => {
       (lock) =>
         lock &&
         Number.isInteger(lock.saucerIndex) &&
-        !!table.board.saucers[lock.saucerIndex] &&
+        !!board.saucers[lock.saucerIndex] &&
         validBall(lock.ball),
     )
   )
     throw new Error('Invalid replay ball state.');
-  return clip;
-};
+}
 
 // Transcendental math can vary slightly across browser engines.
 export const replayStateHash = (state: GameState): string =>

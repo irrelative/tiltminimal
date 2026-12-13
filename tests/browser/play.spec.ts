@@ -53,6 +53,10 @@ test('select, launch, flip, pause and retry a recorded shot', async ({
   await expect(page.locator('.play-pause')).toHaveText('Resume');
   await page.locator('.play-pause').click();
   await expect(page.locator('.play-pause')).toHaveText('Pause');
+  await page.reload();
+  await expect(page.locator('.play-pause')).toHaveText('Resume');
+  await page.locator('.play-pause').click();
+  await expect(page.locator('.play-pause')).toHaveText('Pause');
   await page.goto('/');
   await page.locator('.replay-demo-link').click();
   await page.getByText('Try this shot').click();

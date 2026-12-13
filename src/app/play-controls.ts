@@ -116,6 +116,7 @@ export class PlayControls {
   }
 
   observe(state: GameState, loop: GameLoop): void {
+    if (!this.loop && loop.suspended) this.userPaused = true;
     const launchKey = `${state.rules.currentBall}:${state.ball.id}:${state.lockedBalls.length}`;
     const reset = state !== this.state && state.tick <= this.observedTick;
     if (

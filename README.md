@@ -33,8 +33,9 @@ the rules implemented in this game.
 The home page opens a **Select a table** preview gallery. Choosing a table puts
 its ID in the URL, for example `?table=double-crossed`, so refreshing starts the
 same table. Missing, invalid, or removed IDs show the gallery. Use the sidebar's
-**Select a table** link to return; leaving or refreshing does not save an in-progress
-game.
+**Select a table** link to return. In-progress games save locally per table.
+Reopen a table and choose **Resume** to continue from the last checkpoint.
+Storage restrictions or incompatible updates can prevent restoration.
 
 The canvas shows score and current ball number. During live play, the bottom status line suggests the next shot based on the current table and rule progress. The sidebar contains the table
 name, its top-five high scores, a compact **Reset ball** action, **Rule card**,

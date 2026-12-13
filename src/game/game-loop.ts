@@ -60,6 +60,13 @@ export class GameLoop {
     this.lastInputState = this.input.getState();
   }
 
+  restore(state: GameState, summary: GameSummary) {
+    this.state = state;
+    this.summary = summary;
+    this.suspended = true;
+    this.recorder.reset(state, true);
+  }
+
   start(): void {
     if (this.running) {
       return;

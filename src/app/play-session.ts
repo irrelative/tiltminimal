@@ -1,3 +1,4 @@
+import { Checkpoint } from './checkpoint';
 import { createGameAnalytics } from './analytics';
 import { createGameScoreRecorder } from './high-scores';
 import type { BuiltInTable } from '../boards/table-library';
@@ -54,19 +55,41 @@ export const startStandalonePlaySession = ({
 
   modeTitle.textContent = board.name;
   const analytics = createGameAnalytics(activeTable.id);
+  const checkpoint = new Checkpoint(activeTable);
+  const saved = checkpoint.load();
+  if (saved) {
+    loop.restore(saved.state, saved.summary);
+    analytics.exclude();
+  }
   const recordScore = createGameScoreRecorder((score) =>
     onGameOver?.(score, loop),
   );
   let latest: GameState;
+  let nextSave = 0;
+  const save = () => checkpoint.save(latest, loop.summary);
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+  });
   loop.setOnStateChange((nextState) => {
     analytics.observe(
       nextState,
       loop.suspended || loop.debug.paused || document.hidden,
       loop.debug.enabled,
     );
+    const previous = latest?.status;
+    latest = nextState;
+    if (
+      previous !== nextState.status ||
+      (latest.status === 'playing' &&
+        !loop.suspended &&
+        performance.now() >= nextSave)
+    ) {
+      save();
+      nextSave = performance.now() + 5000;
+    }
     recordScore(nextState);
     onStateChange?.(nextState, loop);
-    latest = nextState;
   });
   const renderDebug = () => {
     const nextState = latest;

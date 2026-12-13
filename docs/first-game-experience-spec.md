@@ -69,3 +69,17 @@ input, rendering, and the game loop covered Switchyard touch plunge, game over,
 replay, and restored focus at 390 × 844, 844 × 390, and desktop size. The actual
 Harlem Physics route retained its own controls and hid the play overlay. Replay
 state-reset tests cover all seven registered tables.
+
+## Game progress and recovery
+
+Live objectives occupy the existing bottom HUD line. The end panel shows
+active turn time, the largest award from one indexed device event, jackpots
+on the three jackpot tables and the difference from the prior local record.
+
+The browser saves one checkpoint per table in local storage at status changes,
+every five seconds of active play and on hide or departure. A compatible save
+opens paused, with the full ball, lock, device and rule state and summary
+counters. Resume clears held input. Resumed sessions skip analytics. Game over
+clears the checkpoint before recording the final score. Missing, incompatible
+or unreadable saves start a new game. Replay simulation version 4 includes
+the stationary-ball timer. Earlier links are incompatible.

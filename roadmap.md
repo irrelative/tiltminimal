@@ -6,10 +6,6 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 - [ ] **Tune difficulty using the [baselines](docs/game-baselines.md).** Review replays of unusually short games and rarely completed shots. Compare findings with human play before setting regression thresholds. Preserve each table's intended difficulty and follow the [layout review workflow](docs/conventional-layout-guidelines.md) for geometry changes.
 
-## P2 — Help players understand their progress
-
-- [ ] **Resume interrupted games.** Save a versioned local checkpoint and offer to resume paused after a reload. Test locked balls, multiball, incompatible saves and unavailable storage. Clear completed games so scores cannot be recorded twice.
-
 ## P3 — Expand practice and replay challenges
 
 - [ ] **Practice shots on regular tables.** Extend [replay retry](docs/shareable-replays.md) and Tactics Lab with a shot picker and instant restart from a saved position. Reset ball motion, flippers and rule progress consistently on every attempt. Keep practice results separate from regular high scores.
