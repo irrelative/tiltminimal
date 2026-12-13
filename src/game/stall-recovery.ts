@@ -15,7 +15,10 @@ export function recoverStalls(
     const { x, y } = ball.position;
     if (
       ball.capturedSaucer !== undefined ||
-      Math.hypot(ball.linearVelocity.x, ball.linearVelocity.y) >= 5 ||
+      // A guide can cancel every step while the solver retains a small
+      // velocity. Use this only as a broad filter, then measure displacement.
+      Math.hypot(ball.linearVelocity.x, ball.linearVelocity.y) >=
+        ball.radius * 2 ||
       board.flippers.some((f, i) => {
         if (!state.flippers[i].engaged) return false;
         const profile = sampleFlipperProfile(

@@ -36,15 +36,15 @@ controls. These samples cannot establish human difficulty thresholds.
 
 Alien Star game 7 (seed 862099598) previously stopped at approximately
 (923, 1357). Normal gameplay now tracks each live ball in simulation time.
-After three seconds below five units per second within a quarter radius of
-its anchor, return that ball through the shooter at 1.6 times the plunger's
+After three seconds within a quarter radius of
+its anchor at speeds below two ball radii per second, return that ball through the shooter at 1.6 times the plunger's
 maximum release speed. Wait for an idle cabinet and a clear launch position.
 Waiting balls, locks, saucers and held flipper contacts are exempt. Recovery
 preserves identity, score, turn and devices and emits no launch or drain event.
 Movement cancels the timer. Moving loops remain diagnostic findings.
 
 The same 72 seeded games completed the rerun without confirmed stalls.
-Andromeda games 6 and 7 still flagged bounded movement that cleared in probes.
+The initial recovery pass still flagged bounded movement on Andromeda games 6 and 7.
 
 ## Rebound benchmarks
 
@@ -101,3 +101,8 @@ either table. Without aimed shots, a missing lock is weak evidence for
 changing guard geometry. Switchyard's passive validation probes at (796, 556)
 and (796, 436) still warn about stationary balls. Keep these physical warnings
 visible independently of live recovery.
+
+Switchyard's pinned feed retained 5.7 units/s of solver velocity while its
+position stayed constant. The displacement test with a two-radii/s speed
+filter recovers both feeds at 60 and 120 Hz. With this correction, all 72
+seeded games replayed exactly and no longer produced any issue clusters.

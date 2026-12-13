@@ -1,3 +1,6 @@
+import { initializeRulesState } from '../src/game/rules-engine';
+import { advanceGameFrame } from '../src/game/advance-game';
+import { idle } from '../src/playtest/simulation';
 import { expect, it } from 'vitest';
 import { BUILT_IN_TABLES } from '../src/boards/table-library';
 import { cloneBallState, createInitialGameState } from '../src/game/game-state';
@@ -53,3 +56,35 @@ it('ignores a waiting ball and a held cradle', () => {
     expect(state).toEqual(before);
   }
 });
+
+it.each([436, 556])(
+  'recovers the pinned Switchyard feed from y=%i despite residual velocity',
+  (y) => {
+    const board = BUILT_IN_TABLES.find((t) => t.id === 'switchyard')!.board;
+    for (const hz of [60, 120]) {
+      let state = initializeRulesState(createInitialGameState(board), board);
+      state.status = 'playing';
+      state.launcherExited = true;
+      state.ball.position = { x: 796, y };
+      let recovered = false;
+      for (let frame = 0; frame < 6 * hz; frame++) {
+        const result = advanceGameFrame(state, board, idle, 1 / hz);
+        const next = result.state;
+        if (
+          next.ball.position.x === board.launchPosition.x &&
+          next.ball.position.y === board.launchPosition.y
+        ) {
+          expect(result.events).toEqual([]);
+          expect(next.status).toBe('playing');
+          expect(next.score).toBe(state.score);
+          expect(next.rules.currentBall).toBe(state.rules.currentBall);
+          expect(next.ball.linearVelocity.y).toBeLessThan(0);
+          recovered = true;
+          break;
+        }
+        state = next;
+      }
+      expect(recovered).toBe(true);
+    }
+  },
+);
