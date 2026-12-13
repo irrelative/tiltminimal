@@ -10,6 +10,21 @@ export const renderTableSelection = (
 ): void => {
   const location = new URL(href);
   const route = getAppRouteFromPathname(location.pathname, basePath);
+  const pending = new Map<Element, () => void>();
+  const observer =
+    typeof IntersectionObserver === 'undefined'
+      ? undefined
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              observer?.unobserve(entry.target);
+              pending.get(entry.target)?.();
+              pending.delete(entry.target);
+            }
+          },
+          { rootMargin: '250px' },
+        );
   host.replaceChildren(
     ...BUILT_IN_TABLES.filter((table) => !table.hiddenFromSelection).map(
       (table) => {
@@ -20,12 +35,28 @@ export const renderTableSelection = (
         link.href = url.href;
         link.setAttribute('aria-label', `Play ${table.board.name}`);
         const preview = document.createElement('canvas');
-        preview.width = table.board.width;
-        preview.height = table.board.height;
+        preview.width = preview.height = 0;
         preview.className = 'table-preview';
         preview.setAttribute('aria-hidden', 'true');
-        const context = preview.getContext('2d');
-        if (context) drawBoard(context, table.board);
+        const draw = () => {
+          const { board } = table;
+          const scale = Math.min(
+            1,
+            (Math.max(320, preview.clientHeight) *
+              Math.min(window.devicePixelRatio || 1, 2)) /
+              board.height,
+          );
+          preview.width = Math.round(board.width * scale);
+          preview.height = Math.round(board.height * scale);
+          const context = preview.getContext('2d');
+          if (!context) return;
+          context.scale(scale, scale);
+          drawBoard(context, board);
+        };
+        if (observer) {
+          pending.set(preview, draw);
+          observer.observe(preview);
+        } else draw();
         const body = document.createElement('div');
         body.className = 'table-choice-copy';
         const meta = document.createElement('p');

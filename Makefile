@@ -65,3 +65,7 @@ profile-performance:
 .PHONY: browser-test
 browser-test:
 	npx --no-install playwright test
+
+.PHONY: profile-gallery
+profile-gallery: build
+	node benchmarks/gallery-profile.mjs

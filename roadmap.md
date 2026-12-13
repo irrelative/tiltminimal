@@ -8,5 +8,5 @@ Start with repeatable gameplay checks so future changes to physics and table lay
 
 ## Ongoing engineering work
 
-- [ ] **Profile gallery startup on a lower-end phone.** Measure first render time, memory and downloaded JavaScript. [The gallery](src/app/table-selection.ts) draws every visible preview at board resolution. If drawing dominates, test cached thumbnails or lazy previews. If loading dominates, separate gallery metadata from on-demand table definitions.
+- [ ] **Verify gallery startup on a lower-end phone.** Compare first paint, memory and preview readiness on physical hardware with the [throttled Chromium measurements](docs/game-baselines.md#gallery-startup).
 - [ ] **Split large modules as they change.** Extract individual checks from [table analysis](src/validation/table-analysis.ts), component drawing from [board rendering](src/render/canvas-renderer-board.ts), and debug controls and replay export from [app setup](src/app/game-app.ts). Keep layout primitives, sandbox controls and audio effects independent of simulation rules. Verify each extraction against existing tests and seeded replays.

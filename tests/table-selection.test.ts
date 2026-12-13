@@ -44,3 +44,30 @@ it.each([
     expect(host.querySelector('select')).toBeNull();
   },
 );
+
+it('allocates a bounded preview only as each card approaches the viewport', () => {
+  let show: (target: Element) => void = () => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(cb: (entries: unknown[]) => void) {
+        show = (target) => cb([{ target, isIntersecting: true }]);
+      }
+      observe() {}
+      unobserve() {}
+    },
+  );
+  try {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const host = document.createElement('div');
+    renderTableSelection(host, 'https://example.com/', '/');
+    const [first, second] = host.querySelectorAll('canvas');
+    expect(first.width).toBe(0);
+    show(first);
+    expect(first.width).toBeGreaterThan(0);
+    expect(first.height).toBeLessThanOrEqual(640);
+    expect(second.width).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

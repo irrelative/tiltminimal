@@ -68,3 +68,22 @@ Install Chromium once with `npx playwright install chromium`, then run
 mobile touch input and compares two launch screenshots across a reload.
 CI retains the images in playtest-results/browser for cross-run review.
 Mobile emulation does not measure performance on physical phones.
+
+## Gallery startup
+
+Run `make profile-gallery` after installing Playwright Chromium. The benchmark
+opens five fresh contexts against a production build on localhost with 6× CPU
+throttling, a 390 × 844 viewport and device scale 2. Values below are medians.
+
+| Measurement | Full-size previews | Lazy previews |
+| --- | ---: | ---: |
+| First contentful paint | 60 ms | 60 ms |
+| Encoded JavaScript | 39,706 B | 39,918 B |
+| Estimated canvas backing bytes | 38,880,000 | 2,193,920 |
+| JS heap at sample | 2,868,508 B | 3,161,236 B |
+
+Preview canvases now allocate near the viewport at up to twice display height.
+Backing bytes estimate four bytes per pixel and exclude GPU copies. The
+initial allocation dropped about 94%. First paint includes text, so it cannot
+establish when every preview was drawn. Heap readings varied between runs.
+These results do not establish startup latency on physical phone hardware.
