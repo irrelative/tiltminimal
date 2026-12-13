@@ -11,6 +11,7 @@ export interface Vector2 {
 }
 
 export interface BallState {
+  stall?: { x: number; y: number; seconds: number };
   /** Stable within a turn, including lock/release and primary-ball promotion. */
   id?: number;
   /** Continuous top-face contact following a timed end-of-stroke catch. */

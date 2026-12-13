@@ -31,3 +31,17 @@ Alien Star game 7 stopped early with a stationary ball. Andromeda and Starlight
 show a right-side bias worth comparing with human launch strengths. The
 [prior browser review](just-one-more-switchyard-playtest.md) used synthetic
 controls. These samples cannot establish human difficulty thresholds.
+
+## Stationary ball recovery
+
+Alien Star game 7 (seed 862099598) previously stopped at approximately
+(923, 1357). Normal gameplay now tracks each live ball in simulation time.
+After three seconds below five units per second within a quarter radius of
+its anchor, return that ball through the shooter at 1.6 times the plunger's
+maximum release speed. Wait for an idle cabinet and a clear launch position.
+Waiting balls, locks, saucers and held flipper contacts are exempt. Recovery
+preserves identity, score, turn and devices and emits no launch or drain event.
+Movement cancels the timer. Moving loops remain diagnostic findings.
+
+The same 72 seeded games completed the rerun without confirmed stalls.
+Andromeda games 6 and 7 still flagged bounded movement that cleared in probes.

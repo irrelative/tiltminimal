@@ -1,3 +1,4 @@
+import { recoverStalls } from './stall-recovery';
 import type { BoardDefinition } from '../types/board-definition';
 import type { InputState } from '../input/keyboard-input';
 import type { GameState } from './game-state';
@@ -12,6 +13,7 @@ export const advanceGameFrame = (
   seconds: number,
 ) => {
   const result = stepGameFrame(state, board, input, seconds);
+  recoverStalls(result.state, board, seconds);
   return {
     state: applyRulesFrame(result.state, board, result.events, seconds),
     events: result.events,
