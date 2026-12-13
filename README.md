@@ -36,7 +36,7 @@ same table. Missing, invalid, or removed IDs show the gallery. Use the sidebar's
 **Select a table** link to return; leaving or refreshing does not save an in-progress
 game.
 
-The canvas shows score and current ball number. The sidebar contains the table
+The canvas shows score and current ball number. During live play, the bottom status line suggests the next shot based on the current table and rule progress. The sidebar contains the table
 name, its top-five high scores, a compact **Reset ball** action, **Rule card**,
 and **Settings**. Brief keyboard and touch guidance appears over the playfield
 when a ball is ready to launch. Click the card to dismiss it for that ball,

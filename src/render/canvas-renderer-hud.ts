@@ -1,3 +1,4 @@
+import { nextObjective } from '../game/objective';
 import { getStatusLabel } from '../game/game-loop';
 import type { GameState } from '../game/game-state';
 import { getPlungerPullRatio } from '../game/physics-engine';
@@ -37,7 +38,15 @@ export const drawHud = (
 
   context.font = `400 20px ${UI_FONT_FAMILY}`;
   context.fillStyle = theme.hudMuted;
-  context.fillText(getStatusLabel(state, input, board), 48, board.height - 44);
+  const objective = nextObjective(board, state);
+  const prefix =
+    objective && state.additionalBalls.length ? 'Multiball · ' : '';
+  context.fillText(
+    objective ? prefix + objective : getStatusLabel(state, input, board),
+    48,
+    board.height - 44,
+    board.width - 150,
+  );
 };
 
 const drawLaunchMeter = (
